@@ -61,7 +61,36 @@ out[j, i] = in[j, i - 1] + in[j, i + 1]
 
 用于测试 CFD residual 计算结构。第一版只计算二维标量对流方程 residual，不推进完整时间步。
 
-建议包含 cell-centered 数据、ghost cells、周期边界、x/y 方向通量和 L2 residual。格式可先选择一阶或二阶差分，但所有语言版本必须一致。
+当前 Python 侧已固定为 cell-centered 标量场、一圈 periodic ghost cells 和常速度一阶迎风格式。内部场 shape 为 `(ny, nx)`，ghost cells 在每次 residual 计算前从相对侧复制。
+
+固定参数为：
+
+```text
+u = 0.75
+v = 0.25
+dx = 1.0 / nx
+dy = 1.0 / ny
+```
+
+因为速度均为正，x/y 两个方向都使用后向迎风差分：
+
+```text
+residual[j, i] = -(
+    u * (phi[j, i] - phi[j, i - 1_periodic]) / dx
+  + v * (phi[j, i] - phi[j - 1_periodic, i]) / dy
+)
+```
+
+`--steps` 表示重复 residual 计算次数，用于扩大计时工作量；它不表示物理时间推进，`phi` 不会被 `residual` 覆盖。
+
+当前统一入口为：
+
+```bash
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d validate --nx 64 --ny 48 --steps 3
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
+```
+
+默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。后续加入 C++、Fortran 和 Rust 时，必须复用同一 residual、周期边界、精度和数据布局。
 
 ### `lbm_d2q9`
 

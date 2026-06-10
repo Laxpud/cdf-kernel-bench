@@ -15,7 +15,7 @@ results/
 ```
 
 - `smoke/`：保存小规模冒烟测试结果，只用于确认 runner、验证和原生可执行文件调用链可用，不作为正式性能结论。
-- `benchmarks/`：保存正式重复计时结果。`laplacian2d` runner 默认写入 `results/laplacian2d/benchmarks/latest.csv`。
+- `benchmarks/`：保存正式重复计时结果。runner 默认写入 `results/<kernel_name>/benchmarks/latest.csv`，例如 `results/laplacian2d/benchmarks/latest.csv` 或 `results/scalar_advection2d/benchmarks/latest.csv`。
 - `plots/`：保存后续由 CSV 生成的图片。
 - `summaries/`：保存后续由原始结果整理出的 Markdown 或其他摘要。
 

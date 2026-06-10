@@ -16,4 +16,9 @@ kernels/
 
 其中 `<kernel_name>/README.md` 负责说明数学形式、边界条件、数据布局、误差阈值和结果字段。语言子目录只实现同一个定义，不能自行改变算法、精度、边界条件或迭代次数。
 
-当前第一阶段只应推进 `laplacian2d`，其余 kernel 在验证、计时和结果记录闭环稳定后再添加。
+当前已有：
+
+- `laplacian2d`：包含 Python、C++、Fortran 和 Rust 实现；
+- `scalar_advection2d`：包含 Python reference、pure Python loop、NumPy 和 Numba 实现。
+
+后续为 `scalar_advection2d` 增加原生实现时，应先复用当前数学定义和验证规则，再加入 C++、Fortran 和 Rust 代码。

@@ -37,10 +37,13 @@
 
 ## 后续 benchmark
 
+- [x] 实现 `scalar_advection2d` Python 最小闭环。
+  - 验收标准：只计算 residual，不扩展为完整 CFD 求解器，并记录边界处理和数据布局。
+  - 已完成：固定周期边界、一阶迎风 residual、确定性输入、Python reference、pure Python loop、NumPy、Numba、统一验证、benchmark runner、测试和文档。
+- [ ] 为 `scalar_advection2d` 追加 C++、Fortran 和 Rust 原生实现。
+  - 验收标准：所有原生实现使用相同 residual、周期 ghost cells、精度、布局和 `--mode compute` / `--mode bench` CLI 协议。
 - [ ] 实现 `lbm_d2q9`。
   - 验收标准：至少包含 D2Q9、BGK collision、periodic boundary、pull 或 push streaming，并记录 MLUPS。
-- [ ] 实现 `scalar_advection2d`。
-  - 验收标准：只计算 residual，不扩展为完整 CFD 求解器，并记录边界处理和数据布局。
 - [ ] 实现 `fwh_surface_integral`。
   - 验收标准：使用合成时间历程数据，覆盖 retarded time、线性插值和表面积分三重循环。
 

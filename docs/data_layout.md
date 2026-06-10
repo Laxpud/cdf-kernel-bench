@@ -60,4 +60,22 @@ loop range:    1 <= j < ny - 1, 1 <= i < nx - 1
 
 Python 使用 C-contiguous NumPy 数组表达该布局。C++、Fortran 和 Rust 都用一维数组手动使用同一 flat index；Fortran 实现不使用列主序二维数组，以免改变访问语义。
 
+`scalar_advection2d` 固定为 `row_major_2d_shape_ny_nx_with_periodic_ghost_cells`。CSV 中的 `array_size` 只记录内部场：
+
+```text
+logical interior shape: (ny, nx)
+temporary ghost shape:  (ny + 2, nx + 2)
+flat index if native:   index = j * nx + i
+residual range:         0 <= j < ny, 0 <= i < nx
+```
+
+ghost cells 不属于独立物理数据，只是为了表达周期边界和迎风邻居访问。每次 residual 计算前应从内部场相对侧复制：
+
+```text
+left ghost column   <- right interior column
+right ghost column  <- left interior column
+top ghost row       <- bottom interior row
+bottom ghost row    <- top interior row
+```
+
 进入 `lbm_d2q9` 后，再有计划地比较 SoA/AoS 和 pull/push。每次只新增一个对比维度，避免性能结果难以解释。

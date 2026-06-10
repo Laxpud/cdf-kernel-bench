@@ -14,7 +14,7 @@ The goal is to compare performance, implementation complexity, and maintainabili
 - `lbm_d2q9`: D2Q9 BGK LBM collision-streaming kernel for regular-grid update performance.
 - `fwh_surface_integral`: simplified retarded-time surface integral for aeroacoustic post-processing.
 
-The first milestone should focus on a complete `laplacian2d` workflow before expanding to the other kernels.
+The first milestone completed the `laplacian2d` workflow. The current Python-side workflow also includes `scalar_advection2d`.
 
 ## What This Project Is For
 
@@ -79,7 +79,8 @@ Start with:
 - `pyproject.toml` for the Python project configuration;
 - `benchmarks/` for future benchmark runners and timing entry points;
 - `common/` for shared validation, timing, result, and environment utilities;
-- `kernels/laplacian2d/` for the first benchmark skeleton.
+- `kernels/laplacian2d/` for the first complete benchmark;
+- `kernels/scalar_advection2d/` for the scalar advection residual benchmark.
 
 New contributors should not edit compiler flags, benchmark timing rules, or mathematical definitions casually. Those details should be changed only when the related documentation and validation rules are updated together.
 
@@ -91,16 +92,18 @@ You can record the current benchmark environment with:
 .venv\Scripts\python.exe -m common.environment --pretty
 ```
 
-The first runnable milestone, `laplacian2d`, now provides deterministic input generation, validation, repeated timing, and CSV output:
+The runnable Python-side milestones provide deterministic input generation, validation, repeated timing, and CSV output:
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
 .venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d validate --nx 64 --ny 48 --steps 3
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
-By default, the runner validates and times `pure_python_loop`, `numpy_vectorized`, and `numba_jit`.
-Native C++, Fortran, and Rust executables are enabled only when their paths are passed explicitly, for example with `--cpp-exe`, `--fortran-exe`, or `--rust-exe`.
-The default CSV output is `results/laplacian2d/benchmarks/latest.csv`; use `--output` only when you want to keep a named run.
+By default, each Python-side runner validates and times `pure_python_loop`, `numpy_vectorized`, and `numba_jit`.
+For `laplacian2d`, native C++, Fortran, and Rust executables are enabled only when their paths are passed explicitly, for example with `--cpp-exe`, `--fortran-exe`, or `--rust-exe`.
+Default CSV output is grouped by kernel, for example `results/laplacian2d/benchmarks/latest.csv` or `results/scalar_advection2d/benchmarks/latest.csv`; use `--output` only when you want to keep a named run.
 
 Initialization, compilation, file I/O, and the first Numba JIT compilation should not be mixed into kernel timing unless a benchmark explicitly says so.
 
@@ -111,6 +114,7 @@ Technical documentation lives in `docs/`. Start with:
 - `docs/project_structure.md` for directory responsibilities;
 - `docs/native_build.md` for C++, Fortran, and Rust build conventions;
 - `docs/environment.md` for environment metadata recording;
+- `docs/scalar_advection2d_test_explanation.md` for the scalar advection residual definition;
 - `docs/benchmark_design.md`, `docs/data_layout.md`, and `docs/results_notes.md` for benchmark rules.
 
 If future scripts support PDF or Word export, the commands will be documented in `docs/README.cn.md`.

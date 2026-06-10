@@ -17,7 +17,7 @@
 
 runner 的职责是组织输入、调用实现、执行验证、重复计时并写出结果。它不应保存某个语言专属 kernel，也不应把输入生成、文件 I/O、编译或首次 JIT 编译混入 kernel timing。
 
-当前已有 `benchmarks.laplacian2d`，提供 `validate` 和 `bench` 两个子命令。
+当前已有 `benchmarks.laplacian2d` 和 `benchmarks.scalar_advection2d`，都提供 `validate` 和 `bench` 两个子命令。
 
 ## `common/`
 

@@ -14,7 +14,7 @@
 - `lbm_d2q9`：D2Q9 BGK LBM collision-streaming kernel，用于测试规则网格更新性能。
 - `fwh_surface_integral`：简化 retarded-time surface integral，用于测试气动声学后处理计算。
 
-第一个里程碑应优先完成完整的 `laplacian2d` 工作流，再扩展到其他 kernel。
+第一个里程碑已完成 `laplacian2d` 工作流。当前 Python 侧工作流也包含 `scalar_advection2d`。
 
 ## 这个项目适合做什么
 
@@ -79,7 +79,8 @@ cd cfd-kernel-bench
 - `pyproject.toml`：Python 项目配置；
 - `benchmarks/`：后续 benchmark runner 和计时入口；
 - `common/`：共享验证、计时、结果记录和环境记录工具；
-- `kernels/laplacian2d/`：第一个 benchmark 骨架。
+- `kernels/laplacian2d/`：第一个完整 benchmark；
+- `kernels/scalar_advection2d/`：标量对流 residual benchmark。
 
 新贡献者不应随意修改编译选项、benchmark 计时规则或数学定义。这些细节只有在相关文档和验证规则同步更新时才应改动。
 
@@ -91,16 +92,18 @@ cd cfd-kernel-bench
 .venv\Scripts\python.exe -m common.environment --pretty
 ```
 
-第一个可运行里程碑 `laplacian2d` 已提供确定性输入生成、数值验证、重复计时和 CSV 输出：
+当前可运行的 Python 侧里程碑已提供确定性输入生成、数值验证、重复计时和 CSV 输出：
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
 .venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d validate --nx 64 --ny 48 --steps 3
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
-默认 runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
-C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
-默认 CSV 输出路径为 `results/laplacian2d/benchmarks/latest.csv`；只有需要长期保留某次具名运行时，才需要显式传入 `--output`。
+默认 Python runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
+对于 `laplacian2d`，C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
+默认 CSV 输出按 kernel 分组，例如 `results/laplacian2d/benchmarks/latest.csv` 或 `results/scalar_advection2d/benchmarks/latest.csv`；只有需要长期保留某次具名运行时，才需要显式传入 `--output`。
 
 除非某个 benchmark 明确说明，否则初始化、编译、文件 I/O 和 Numba 首次 JIT 编译不应混入 kernel timing。
 
@@ -112,6 +115,7 @@ C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，
 - `docs/native_build.md`：C++、Fortran 和 Rust 构建约定；
 - `docs/environment.md`：环境元数据记录；
 - `docs/laplacian2d_test_explanation.md`：`laplacian2d` 测试意义、数学形式和结果指标说明；
+- `docs/scalar_advection2d_test_explanation.md`：`scalar_advection2d` residual 定义和测试说明；
 - `docs/benchmark_design.md`、`docs/data_layout.md` 和 `docs/results_notes.md`：benchmark 规则。
 
 如果后续脚本支持 PDF 或 Word 导出，相关命令会记录在 `docs/README.cn.md` 中。

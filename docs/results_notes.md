@@ -65,7 +65,7 @@ results/
 
 需要保留多次运行时，文件名应写清实现组合、数据规模、步数或日期等场景信息。不要把所有 CSV 平铺在 `results/` 根目录。
 
-当前 `laplacian2d` runner 写出的 CSV 字段为：
+当前 `laplacian2d` 和 `scalar_advection2d` runner 写出的 CSV 字段为：
 
 ```text
 kernel_name
@@ -92,6 +92,13 @@ validation_passed
 ```text
 throughput_mcells_per_second =
     (nx - 2) * (ny - 2) * num_steps / wall_time_seconds / 1e6
+```
+
+`scalar_advection2d` 的 throughput 使用每秒百万 residual cell 计算数：
+
+```text
+throughput_mcells_per_second =
+    nx * ny * num_steps / wall_time_seconds / 1e6
 ```
 
 验证失败时，runner 会保留误差与 checksum 字段，但不写入正式 `wall_time_seconds`、`time_per_step_seconds` 和 `throughput_mcells_per_second`。
