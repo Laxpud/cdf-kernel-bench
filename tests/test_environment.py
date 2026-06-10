@@ -56,6 +56,22 @@ class EnvironmentTests(unittest.TestCase):
         self.assertIn("ifx", NATIVE_TOOLCHAINS["fortran"])
         self.assertIn("ifort", NATIVE_TOOLCHAINS["fortran"])
 
+    def test_cpp_toolchains_include_windows_compilers(self) -> None:
+        """C++ 工具链检测应覆盖 GNU、LLVM、MSVC 和 Intel 入口。"""
+
+        self.assertIn("g++", NATIVE_TOOLCHAINS["cpp"])
+        self.assertIn("clang++", NATIVE_TOOLCHAINS["cpp"])
+        self.assertIn("cl", NATIVE_TOOLCHAINS["cpp"])
+        self.assertIn("icx", NATIVE_TOOLCHAINS["cpp"])
+        self.assertIn("icpx", NATIVE_TOOLCHAINS["cpp"])
+
+    def test_rust_toolchains_include_rustup(self) -> None:
+        """Rust 工具链检测应同时记录编译、构建和工具链管理入口。"""
+
+        self.assertIn("rustc", NATIVE_TOOLCHAINS["rust"])
+        self.assertIn("cargo", NATIVE_TOOLCHAINS["rust"])
+        self.assertIn("rustup", NATIVE_TOOLCHAINS["rust"])
+
 
 if __name__ == "__main__":
     unittest.main()

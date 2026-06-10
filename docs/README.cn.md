@@ -34,7 +34,7 @@
 - Python 3.11 或更新版本；
 - Python 实现所需的 NumPy 和 Numba；
 - Fortran 编译器，例如 `gfortran` 或 Intel `ifx`；
-- C++20 编译器，例如 `g++` 或 `clang++`；
+- C++20 编译器，例如 `g++`、`clang++`、MSVC `cl` 或 Intel `icx`；
 - 带有 `cargo` 的 Rust stable toolchain；
 - VS Code 或其他能够打开普通项目文件夹的编辑器。
 

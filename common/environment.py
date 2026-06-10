@@ -20,11 +20,12 @@ from typing import Any
 PYTHON_DEPENDENCIES = ("numpy", "numba")
 NATIVE_TOOLCHAINS = {
     "fortran": ("gfortran", "ifx", "ifort"),
-    "cpp": ("g++", "clang++", "cl"),
-    "rust": ("rustc", "cargo"),
+    "cpp": ("g++", "clang++", "cl", "icx", "icpx", "icx-cl", "dpcpp"),
+    "rust": ("rustc", "cargo", "rustup"),
 }
 VERSION_ARGUMENTS = {
     "cl": (("/?",),),
+    "icx-cl": (("--version",), ("/?",)),
     "ifort": (("/QV",), ("--version",)),
     "ifx": (("--version",), ("/QV",)),
 }
@@ -69,6 +70,7 @@ def command_version(command: str) -> dict[str, str | None]:
                 capture_output=True,
                 check=False,
                 text=True,
+                errors="replace",
                 timeout=5,
             )
         except (OSError, subprocess.TimeoutExpired):

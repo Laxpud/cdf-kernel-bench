@@ -26,13 +26,13 @@ cfd-kernel-env --pretty
 - `cpu`：CPU 架构、处理器标识和逻辑核心数；
 - `python`：Python 实现、版本和解释器路径；
 - `python_dependencies`：`numpy` 和 `numba` 版本，缺失时记录为 `null`；
-- `native_toolchains`：`gfortran`、`ifx`、`ifort`、`g++`、`clang++`、`cl`、`rustc` 和 `cargo` 的路径与版本信息。
+- `native_toolchains`：`gfortran`、`ifx`、`ifort`、`g++`、`clang++`、`cl`、`icx`、`icpx`、`icx-cl`、`dpcpp`、`rustc`、`cargo` 和 `rustup` 的路径与版本信息。
 
 ## 使用规则
 
 - 每次正式 benchmark 前都应采集一次环境元数据。
 - 采集命令应在实际运行 benchmark 的同一个终端中执行。若 Fortran 使用 Intel oneAPI，请先打开 oneAPI 专用终端，或先执行 `setvars.bat`。
 - 若某个编译器命令不可见，应保留 `path=null`，不要手工删除字段。
-- 对 Windows 上的 `ifx`，还应确认 `link.exe` 在同一终端中可见；否则只能说明编译器前端可用，不能说明可以完成原生 benchmark 构建。
+- 对 Windows 上的 `cl`、`icx` 和 `ifx`，还应确认 `link.exe` 以及对应运行时库在同一终端中可见；否则只能说明编译器前端可用，不能说明可以完成原生 benchmark 构建。
 - 若结果使用了额外环境变量，例如 `RUSTFLAGS` 或线程数限制，应在对应 benchmark 结果中另外记录。
 - 环境记录只能说明测试上下文，不能替代数值验证。
