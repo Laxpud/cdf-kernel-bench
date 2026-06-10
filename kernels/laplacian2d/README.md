@@ -91,7 +91,7 @@ Python 侧统一入口：
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --cpp-exe build/native/laplacian2d/cpp/laplacian2d.exe
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --rust-exe kernels/laplacian2d/rust/target/release/laplacian2d.exe
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --rust-exe build/native/laplacian2d/rust/release/laplacian2d.exe
 ```
 
 ## 语言子目录职责

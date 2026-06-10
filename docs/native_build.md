@@ -66,15 +66,23 @@ ifx /O2 /nologo kernels\laplacian2d\fortran\laplacian2d.f90 /exe:build\native\la
 第一阶段 Rust 使用 stable toolchain 和 release profile：
 
 ```bash
-cargo build --release --manifest-path kernels/laplacian2d/rust/Cargo.toml
+cargo build --release --manifest-path kernels/laplacian2d/rust/Cargo.toml --target-dir build/native/laplacian2d/rust
 ```
+
+构建后的可执行文件位于：
+
+```text
+build/native/laplacian2d/rust/release/laplacian2d.exe
+```
+
+Linux 或 macOS 上通常没有 `.exe` 后缀。不要直接使用 Cargo 默认的 `kernels/laplacian2d/rust/target/` 作为正式 benchmark 产物目录；该默认目录只适合临时开发检查。
 
 Rust 结果至少记录 `rustc --version`、`cargo --version` 和 release profile 中影响优化的设置。若调整 `RUSTFLAGS` 或 `Cargo.toml` profile，应同步写入结果元数据。
 
 Windows 上如果 `cargo` 不在当前 PATH，但已安装到用户目录，可以临时使用完整路径：
 
 ```bat
-"C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\laplacian2d\rust\Cargo.toml
+"C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\laplacian2d\rust\Cargo.toml --target-dir build\native\laplacian2d\rust
 ```
 
 ## 可复现要求
@@ -123,6 +131,6 @@ ny nx
 - C++：普通 PATH 中未直接发现 `g++`、`clang++`、`cl` 或 `icx`；`vcvars64.bat` 初始化后，MSVC `cl` 可以编译并运行 hello 程序。
 - Intel C++：已发现 `icx 2026.0.0`；只执行 oneAPI `setvars.bat` 时找不到 MSVC 标准库头文件；只执行 `vcvars64.bat` 时会缺少 `libircmt.lib`；按 `vcvars64.bat` 后接 `setvars.bat` 的顺序初始化后，`icx` 可以编译并运行 hello 程序。
 - Fortran：普通 PATH 中未直接发现 `gfortran`、`ifx` 或 `ifort`；已发现 `ifx 2026.0.0`；只执行 oneAPI `setvars.bat` 时链接找不到 `link.exe`；只执行 `vcvars64.bat` 时链接缺少 `ifconsol.lib`；按 `vcvars64.bat` 后接 `setvars.bat` 的顺序初始化后，`ifx` 可以编译并运行 hello 程序。
-- Rust：普通 Codex PATH 中未直接发现 `rustc` 或 `cargo`，但 `C:\Users\YangFan\.cargo\bin` 下的 `rustc 1.96.0` 和 `cargo 1.96.0` 可以运行；`rustc` 直接编译运行 hello 成功，`cargo build --release --offline` 也成功。
+- Rust：普通 Codex PATH 中未直接发现 `rustc` 或 `cargo`，但 `C:\Users\YangFan\.cargo\bin` 下的 `rustc 1.96.0` 和 `cargo 1.96.0` 可以运行；`rustc` 直接编译运行 hello 成功，`cargo build --release --offline --target-dir build/native/laplacian2d/rust` 也成功。
 
 因此，本机不需要为了第一阶段额外安装 `gfortran` 或 GNU C++。正式运行原生 benchmark 时，应从对应工具链终端启动，或先显式初始化环境，并保存同一终端下的环境记录。
