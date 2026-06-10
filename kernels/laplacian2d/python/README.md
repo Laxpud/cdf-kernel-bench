@@ -15,5 +15,7 @@
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
+
+默认结果写入 `results/laplacian2d/benchmarks/latest.csv`。需要保留多个场景时，用 `--output` 指向 `results/laplacian2d/smoke/` 或 `results/laplacian2d/benchmarks/` 下的具名 CSV。

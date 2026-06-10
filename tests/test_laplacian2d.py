@@ -106,6 +106,17 @@ class Laplacian2DValidationTests(unittest.TestCase):
 class Laplacian2DCommandTests(unittest.TestCase):
     """覆盖 validate 和 bench CLI 的 smoke behavior。"""
 
+    def test_default_bench_output_path_is_grouped_by_kernel(self) -> None:
+        """默认 bench 输出路径应按 kernel 和运行类型分组。"""
+
+        parser = runner.build_parser()
+        args = parser.parse_args(["bench"])
+
+        self.assertEqual(
+            args.output,
+            Path("results") / "laplacian2d" / "benchmarks" / "latest.csv",
+        )
+
     def test_validate_command_prints_required_metrics(self) -> None:
         """validate 子命令应输出三项核心验证指标。"""
 
@@ -127,7 +138,13 @@ class Laplacian2DCommandTests(unittest.TestCase):
         """bench 子命令应写出包含统一字段的 CSV 结果。"""
 
         with tempfile.TemporaryDirectory() as directory:
-            output_path = Path(directory) / "laplacian2d_smoke.csv"
+            output_path = (
+                Path(directory)
+                / "results"
+                / "laplacian2d"
+                / "smoke"
+                / "python_only.csv"
+            )
             stdout = io.StringIO()
             stderr = io.StringIO()
             with contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):

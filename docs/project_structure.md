@@ -47,6 +47,12 @@ kernels/
 
 根目录 README 不展开实现细节；需要解释实验设计或可复现要求时，应新增或更新 `docs/` 下的技术文档。
 
+## `results/`
+
+`results/` 保存本地生成的 benchmark CSV、图表和汇总文件。结果文件默认不提交到版本库，只保留 `results/README.md` 说明目录约定。
+
+结果应按 `<kernel_name>/<run_type>/` 分组，例如 `results/laplacian2d/smoke/` 和 `results/laplacian2d/benchmarks/`，不要把不同用途的 CSV 平铺在 `results/` 根目录。
+
 ## `tests/`
 
 `tests/` 保存自动化检查。第一阶段优先测试通用工具和验证逻辑；具体 kernel 完成后，再补充同一输入下不同实现的一致性测试。

@@ -95,11 +95,12 @@ The first runnable milestone, `laplacian2d`, now provides deterministic input ge
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
 By default, the runner validates and times `pure_python_loop`, `numpy_vectorized`, and `numba_jit`.
 Native C++, Fortran, and Rust executables are enabled only when their paths are passed explicitly, for example with `--cpp-exe`, `--fortran-exe`, or `--rust-exe`.
+The default CSV output is `results/laplacian2d/benchmarks/latest.csv`; use `--output` only when you want to keep a named run.
 
 Initialization, compilation, file I/O, and the first Numba JIT compilation should not be mixed into kernel timing unless a benchmark explicitly says so.
 

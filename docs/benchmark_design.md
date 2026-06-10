@@ -51,10 +51,11 @@ out[j, i] = in[j, i - 1] + in[j, i + 1]
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
 默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。C++、Fortran 和 Rust 原生实现需要先按 `docs/native_build.md` 构建，再通过 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe` 显式传入 runner。
+默认 CSV 输出路径为 `results/laplacian2d/benchmarks/latest.csv`，临时验证结果应放入 `results/laplacian2d/smoke/`，正式重复计时结果应放入 `results/laplacian2d/benchmarks/`。
 
 ### `scalar_advection2d`
 

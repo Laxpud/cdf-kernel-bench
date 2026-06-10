@@ -16,7 +16,9 @@
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
+
+默认结果写入 `results/laplacian2d/benchmarks/latest.csv`。小规模 smoke 结果和正式 benchmark 结果应分目录保存，具体约定见 `results/README.md`。
 
 计时默认只覆盖核心 kernel，不应包含输入生成、文件 I/O、编译过程或 Numba 首次 JIT 编译。

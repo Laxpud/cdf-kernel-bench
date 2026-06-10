@@ -95,11 +95,12 @@ cd cfd-kernel-bench
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
 默认 runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
 C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
+默认 CSV 输出路径为 `results/laplacian2d/benchmarks/latest.csv`；只有需要长期保留某次具名运行时，才需要显式传入 `--output`。
 
 除非某个 benchmark 明确说明，否则初始化、编译、文件 I/O 和 Numba 首次 JIT 编译不应混入 kernel timing。
 

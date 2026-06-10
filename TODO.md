@@ -44,6 +44,8 @@
 
 ## 结果展示
 
+- [x] 规范结果目录结构。
+  - 验收标准：`results/README.md` 说明 smoke、正式 benchmark、图表和汇总文件的分目录规则；`laplacian2d` 默认输出不再平铺到 `results/` 根目录。
 - [ ] 生成 Markdown 表格。
   - 验收标准：可以按 kernel、语言、实现类型和数据规模比较结果。
 - [ ] 生成图表。

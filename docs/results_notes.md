@@ -44,6 +44,27 @@ validation_error
 
 第一阶段只需要 CSV。绘图和 Markdown 汇总可以等结果字段稳定后再添加。
 
+## 结果目录约定
+
+结果目录按 kernel 和运行类型分组，避免把临时验证、正式重复计时和图表产物混在同一层：
+
+```text
+results/
+  README.md
+  <kernel_name>/
+    smoke/
+    benchmarks/
+    plots/
+    summaries/
+```
+
+- `smoke/`：保存小规模冒烟测试结果，只用于确认实现链路和验证逻辑可用，不作为正式性能结论。
+- `benchmarks/`：保存正式 repeated timing 结果。`laplacian2d` runner 默认写入 `results/laplacian2d/benchmarks/latest.csv`。
+- `plots/`：保存由结果 CSV 生成的图表。
+- `summaries/`：保存由原始结果整理出的 Markdown 或其他摘要。
+
+需要保留多次运行时，文件名应写清实现组合、数据规模、步数或日期等场景信息。不要把所有 CSV 平铺在 `results/` 根目录。
+
 当前 `laplacian2d` runner 写出的 CSV 字段为：
 
 ```text

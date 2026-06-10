@@ -60,6 +60,7 @@ CSV_FIELDS = [
 ]
 
 DEFAULT_IMPLEMENTATIONS = tuple(PYTHON_IMPLEMENTATIONS)
+DEFAULT_OUTPUT_PATH = Path("results") / KERNEL_NAME / "benchmarks" / "latest.csv"
 
 
 @dataclass(frozen=True)
@@ -498,7 +499,7 @@ def build_parser() -> argparse.ArgumentParser:
     bench_parser.add_argument(
         "--output",
         type=Path,
-        default=Path("results") / "laplacian2d.csv",
+        default=DEFAULT_OUTPUT_PATH,
         help="CSV output path",
     )
     bench_parser.set_defaults(func=run_bench_command)

@@ -76,8 +76,10 @@ Python 侧统一入口：
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
-.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
+
+默认结果写入 `results/laplacian2d/benchmarks/latest.csv`。小规模 smoke 结果应放入 `results/laplacian2d/smoke/`，正式重复计时结果应放入 `results/laplacian2d/benchmarks/`。
 
 默认启用：
 
