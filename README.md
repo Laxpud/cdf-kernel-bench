@@ -31,24 +31,25 @@ This project is not intended to be a full CFD, LBM, or FW-H solver.
 
 The final toolchain will depend on which implementations are enabled. The planned baseline is:
 
-- Python 3.11 or newer;
+- Python 3.12 through `uv` for the local virtual environment; the package metadata allows Python 3.11 or newer;
 - NumPy and Numba for Python implementations;
 - a Fortran compiler such as `gfortran` or Intel `ifx`;
 - a C++20 compiler such as `g++`, `clang++`, MSVC `cl`, or Intel `icx`;
 - Rust stable toolchain with `cargo`;
 - VS Code or another editor that can open a normal project folder.
 
-For the Python-side skeleton, create an environment and install the project in editable mode:
+For the Python-side skeleton, use `uv` to create a local virtual environment.
+The repository includes `.python-version` so `uv` should select Python 3.12 when it is available:
 
 ```bash
-python -m venv .venv
-python -m pip install -e ".[dev]"
+uv venv
+uv pip install -e ".[dev]"
 ```
 
 You can record the current benchmark environment with:
 
 ```bash
-python -m common.environment --pretty
+.venv\Scripts\python.exe -m common.environment --pretty
 ```
 
 ## Get the Project
@@ -87,7 +88,7 @@ New contributors should not edit compiler flags, benchmark timing rules, or math
 Full benchmark commands are not available yet. The current skeleton provides environment recording:
 
 ```bash
-python -m common.environment --pretty
+.venv\Scripts\python.exe -m common.environment --pretty
 ```
 
 The first runnable milestone will provide:

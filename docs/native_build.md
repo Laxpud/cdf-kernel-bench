@@ -100,7 +100,7 @@ wall_time
 
 2026-06-10 在当前 Windows 机器的 Codex shell 中检查：
 
-- Python：Codex bundled Python 为 `3.12.13`，可导入 `numpy 2.3.5`，当前缺少 `numba`；系统 `C:\Python314\python.exe` 为 `3.14.4`，可导入 `numpy`，当前也缺少 `numba`。
+- Python：项目改用 `uv` 创建 `.venv`；当前 `.venv` 使用 CPython `3.12.12`，可导入 `numpy 2.4.6`、`numba 0.65.1` 和 `pytest 9.0.3`。Codex bundled Python 为 `3.12.13`，可导入 `numpy 2.3.5`，当前缺少 `numba`；系统 `C:\Python314\python.exe` 为 `3.14.4`，可导入 `numpy`，当前也缺少 `numba`。
 - C++：普通 PATH 中未直接发现 `g++`、`clang++`、`cl` 或 `icx`；`vcvars64.bat` 初始化后，MSVC `cl` 可以编译并运行 hello 程序。
 - Intel C++：已发现 `icx 2026.0.0`；只执行 oneAPI `setvars.bat` 时找不到 MSVC 标准库头文件；只执行 `vcvars64.bat` 时会缺少 `libircmt.lib`；按 `vcvars64.bat` 后接 `setvars.bat` 的顺序初始化后，`icx` 可以编译并运行 hello 程序。
 - Fortran：普通 PATH 中未直接发现 `gfortran`、`ifx` 或 `ifort`；已发现 `ifx 2026.0.0`；只执行 oneAPI `setvars.bat` 时链接找不到 `link.exe`；只执行 `vcvars64.bat` 时链接缺少 `ifconsol.lib`；按 `vcvars64.bat` 后接 `setvars.bat` 的顺序初始化后，`ifx` 可以编译并运行 hello 程序。

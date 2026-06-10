@@ -8,6 +8,7 @@
 - `docs/README.cn.md`：中文 README，应与根目录 `README.md` 保持结构对应。
 - `TODO.md`：阶段任务和验收标准，使用复选框记录进度。
 - `pyproject.toml`：Python 项目配置、运行依赖和命令行入口。
+- `.python-version`：`uv` 创建虚拟环境时优先使用的 Python 版本。
 - `.gitignore`：忽略本地虚拟环境、构建产物、缓存和结果文件。
 
 ## `benchmarks/`

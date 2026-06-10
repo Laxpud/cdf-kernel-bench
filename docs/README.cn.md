@@ -31,24 +31,25 @@
 
 最终工具链取决于启用了哪些实现。计划中的基础环境包括：
 
-- Python 3.11 或更新版本；
+- 通过 `uv` 创建的 Python 3.12 本地虚拟环境；项目元数据允许 Python 3.11 或更新版本；
 - Python 实现所需的 NumPy 和 Numba；
 - Fortran 编译器，例如 `gfortran` 或 Intel `ifx`；
 - C++20 编译器，例如 `g++`、`clang++`、MSVC `cl` 或 Intel `icx`；
 - 带有 `cargo` 的 Rust stable toolchain；
 - VS Code 或其他能够打开普通项目文件夹的编辑器。
 
-对于当前 Python 侧骨架，可以创建环境并以 editable 模式安装项目：
+对于当前 Python 侧骨架，统一使用 `uv` 创建本地虚拟环境。
+仓库包含 `.python-version`，因此本机存在 Python 3.12 时，`uv` 会优先选择 3.12：
 
 ```bash
-python -m venv .venv
-python -m pip install -e ".[dev]"
+uv venv
+uv pip install -e ".[dev]"
 ```
 
 可以用下面的命令记录当前 benchmark 环境：
 
 ```bash
-python -m common.environment --pretty
+.venv\Scripts\python.exe -m common.environment --pretty
 ```
 
 ## 获取项目
@@ -87,7 +88,7 @@ cd cfd-kernel-bench
 当前还没有完整 benchmark 命令。现有骨架已提供环境记录入口：
 
 ```bash
-python -m common.environment --pretty
+.venv\Scripts\python.exe -m common.environment --pretty
 ```
 
 第一个可运行里程碑会提供：
