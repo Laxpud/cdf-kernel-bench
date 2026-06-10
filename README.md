@@ -64,7 +64,6 @@ Start with:
 - `README.md` for the project overview;
 - `docs/README.cn.md` for the Chinese README;
 - `TODO.md` for current milestones and acceptance criteria;
-- `PROJECT_PLAN.md` for the original planning notes;
 - the future `kernels/laplacian2d/` directory once the first benchmark is implemented.
 
 New contributors should not edit compiler flags, benchmark timing rules, or mathematical definitions casually. Those details should be changed only when the related documentation and validation rules are updated together.

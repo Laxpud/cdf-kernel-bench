@@ -64,7 +64,6 @@ cd cfd-kernel-bench
 - `README.md`：项目概览；
 - `docs/README.cn.md`：中文 README；
 - `TODO.md`：当前里程碑和验收标准；
-- `PROJECT_PLAN.md`：原始项目计划笔记；
 - 未来的 `kernels/laplacian2d/` 目录：第一个 benchmark 实现完成后的主要入口。
 
 新贡献者不应随意修改编译选项、benchmark 计时规则或数学定义。这些细节只有在相关文档和验证规则同步更新时才应改动。

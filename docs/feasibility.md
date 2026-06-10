@@ -2,7 +2,7 @@
 
 ## 总体判断
 
-`PROJECT_PLAN.md` 的总体方向可行：用小型科学计算 kernel 比较 Fortran、C++、Rust、pure Python、NumPy 和 Numba，能够避开完整求解器的复杂度，同时保留 CFD 相关计算的主要性能特征。
+项目的总体方向可行：用小型科学计算 kernel 比较 Fortran、C++、Rust、pure Python、NumPy 和 Numba，能够避开完整求解器的复杂度，同时保留 CFD 相关计算的主要性能特征。
 
 真正的风险不在单个 kernel 的数学难度，而在范围膨胀。若第一版同时推进四个 benchmark、六类实现、统一 runner、绘图和完整结果文档，项目很容易在骨架尚未稳定时积累大量不一致实现。
 
