@@ -5,7 +5,12 @@ from __future__ import annotations
 import json
 import unittest
 
-from common.environment import collect_environment, command_version, dependency_versions
+from common.environment import (
+    NATIVE_TOOLCHAINS,
+    collect_environment,
+    command_version,
+    dependency_versions,
+)
 
 
 class EnvironmentTests(unittest.TestCase):
@@ -43,6 +48,13 @@ class EnvironmentTests(unittest.TestCase):
         self.assertEqual(info["command"], "definitely_missing_command_for_bench")
         self.assertIsNone(info["path"])
         self.assertIsNone(info["version"])
+
+    def test_fortran_toolchains_include_intel_compilers(self) -> None:
+        """Fortran 工具链检测应覆盖 GNU 和 Intel 编译器入口。"""
+
+        self.assertIn("gfortran", NATIVE_TOOLCHAINS["fortran"])
+        self.assertIn("ifx", NATIVE_TOOLCHAINS["fortran"])
+        self.assertIn("ifort", NATIVE_TOOLCHAINS["fortran"])
 
 
 if __name__ == "__main__":

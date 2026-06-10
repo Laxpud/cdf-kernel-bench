@@ -33,7 +33,7 @@ The final toolchain will depend on which implementations are enabled. The planne
 
 - Python 3.11 or newer;
 - NumPy and Numba for Python implementations;
-- a Fortran compiler such as `gfortran`;
+- a Fortran compiler such as `gfortran` or Intel `ifx`;
 - a C++20 compiler such as `g++` or `clang++`;
 - Rust stable toolchain with `cargo`;
 - VS Code or another editor that can open a normal project folder.

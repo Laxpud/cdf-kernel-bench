@@ -19,9 +19,14 @@ from typing import Any
 
 PYTHON_DEPENDENCIES = ("numpy", "numba")
 NATIVE_TOOLCHAINS = {
-    "fortran": ("gfortran",),
+    "fortran": ("gfortran", "ifx", "ifort"),
     "cpp": ("g++", "clang++", "cl"),
     "rust": ("rustc", "cargo"),
+}
+VERSION_ARGUMENTS = {
+    "cl": (("/?",),),
+    "ifort": (("/QV",), ("--version",)),
+    "ifx": (("--version",), ("/QV",)),
 }
 
 
@@ -55,22 +60,24 @@ def command_version(command: str) -> dict[str, str | None]:
     if path is None:
         return command_info
 
-    # MSVC 的 cl.exe 不支持 --version，其他常见编译器和运行时优先使用该选项。
-    version_args = ["/?"] if command.lower() == "cl" else ["--version"]
-    try:
-        completed = subprocess.run(
-            [path, *version_args],
-            capture_output=True,
-            check=False,
-            text=True,
-            timeout=5,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return command_info
+    # 不同 Windows 编译器的版本参数不完全一致，逐个尝试可以减少环境差异影响。
+    argument_candidates = VERSION_ARGUMENTS.get(command.lower(), (("--version",),))
+    for version_args in argument_candidates:
+        try:
+            completed = subprocess.run(
+                [path, *version_args],
+                capture_output=True,
+                check=False,
+                text=True,
+                timeout=5,
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            continue
 
-    output = (completed.stdout or completed.stderr).strip()
-    if output:
-        command_info["version"] = output.splitlines()[0]
+        output = (completed.stdout or completed.stderr).strip()
+        if output:
+            command_info["version"] = output.splitlines()[0]
+            break
     return command_info
 
 
