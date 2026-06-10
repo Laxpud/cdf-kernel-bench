@@ -8,6 +8,8 @@
 #include <string>
 #include <vector>
 
+// C++ 原生实现提供两种模式：
+// compute 用于输出完整数组给 Python runner 验证，bench 用于只计核心 kernel 时间。
 namespace {
 
 constexpr int kDefaultNx = 512;
@@ -24,11 +26,13 @@ struct Config {
     std::string output;
 };
 
+// 所有原生实现都用 row-major 一维数组：第 j 行第 i 列映射到 j * nx + i。
 int flat_index(int i, int j, int nx) {
     return j * nx + i;
 }
 
 double deterministic_value(int i, int j, int nx, int ny) {
+    // 公式必须与 Python reference 完全一致，否则验证误差会反映输入差异而不是 kernel 差异。
     const double x = static_cast<double>(i) / static_cast<double>(nx - 1);
     const double y = static_cast<double>(j) / static_cast<double>(ny - 1);
     return 1.0 + 0.25 * x - 0.5 * y + 0.125 * x * y
@@ -37,6 +41,7 @@ double deterministic_value(int i, int j, int nx, int ny) {
 }
 
 void validate_config(const Config& config) {
+    // 5 点 stencil 至少需要一圈边界和一个内部点。
     if (config.nx < 3 || config.ny < 3) {
         throw std::invalid_argument("nx and ny must both be at least 3");
     }
@@ -99,6 +104,7 @@ Config parse_args(int argc, char** argv) {
 }
 
 std::string compiler_label() {
+    // 编译器标签进入结果元数据，帮助解释同一代码在不同工具链下的差异。
 #if defined(__clang__)
     return std::string("clang++ ") + __clang_version__;
 #elif defined(__GNUC__)
@@ -112,6 +118,7 @@ std::string compiler_label() {
 
 std::vector<double> generate_input(int nx, int ny) {
     std::vector<double> field(static_cast<size_t>(nx) * static_cast<size_t>(ny));
+    // 生成顺序和存储顺序都采用 row-major，便于与 Python 读回的二维数组对应。
     for (int j = 0; j < ny; ++j) {
         for (int i = 0; i < nx; ++i) {
             field[flat_index(i, j, nx)] = deterministic_value(i, j, nx, ny);
@@ -127,12 +134,14 @@ void run_kernel(
     int ny,
     int steps
 ) {
+    // source 是本步输入，target 是本步输出；每步结束后交换指针实现双缓冲。
     std::vector<double>* source = &current;
     std::vector<double>* target = &scratch;
 
     for (int step = 0; step < steps; ++step) {
         // 每一步显式清零输出网格，使边界点固定为 0.0。
         std::fill(target->begin(), target->end(), 0.0);
+        // 只计算内部点，边界值不参与写入。
         for (int j = 1; j < ny - 1; ++j) {
             for (int i = 1; i < nx - 1; ++i) {
                 const int center = flat_index(i, j, nx);
@@ -147,6 +156,7 @@ void run_kernel(
         std::swap(source, target);
     }
 
+    // 如果最终结果落在 scratch 指向的存储中，把它交换回 current 供调用者读取。
     if (source != &current) {
         current.swap(scratch);
     }
@@ -170,6 +180,7 @@ void write_field(const std::vector<double>& field, const Config& config) {
     }
     output << config.ny << ' ' << config.nx << '\n';
     output << std::setprecision(17);
+    // Python runner 按同样的 row-major 顺序读回，再 reshape 成 (ny, nx)。
     for (const double value : field) {
         output << value << '\n';
     }
@@ -181,6 +192,7 @@ double timed_run_seconds(
     std::vector<double>& scratch,
     const Config& config
 ) {
+    // 每次计时样本都从同一份 base_input 重置，避免多次运行之间相互影响。
     current = base_input;
     const auto started_at = std::chrono::steady_clock::now();
     run_kernel(current, scratch, config.nx, config.ny, config.steps);
@@ -189,6 +201,7 @@ double timed_run_seconds(
 }
 
 void run_compute(const Config& config) {
+    // compute 模式不做重复计时，只生成结果数组供统一 runner 验证。
     std::vector<double> current = generate_input(config.nx, config.ny);
     std::vector<double> scratch(current.size(), 0.0);
     run_kernel(current, scratch, config.nx, config.ny, config.steps);
@@ -196,6 +209,7 @@ void run_compute(const Config& config) {
 }
 
 void run_bench(const Config& config) {
+    // bench 模式自己计时核心 kernel，Python 只解析 key=value 输出，不计 subprocess 开销。
     const std::vector<double> base_input = generate_input(config.nx, config.ny);
     std::vector<double> current(base_input.size(), 0.0);
     std::vector<double> scratch(base_input.size(), 0.0);
@@ -210,6 +224,7 @@ void run_bench(const Config& config) {
         samples.push_back(timed_run_seconds(base_input, current, scratch, config));
     }
 
+    // 与 Python runner 一样使用中位数，降低偶发调度噪声影响。
     std::sort(samples.begin(), samples.end());
     const double median = samples[samples.size() / 2];
     const double time_per_step = median / static_cast<double>(config.steps);

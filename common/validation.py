@@ -37,6 +37,7 @@ class ValidationMetrics:
 def array_checksum(values: ArrayLike) -> float:
     """用 ``float64`` 累加数组，提供轻量级输出指纹。"""
 
+    # checksum 不是严格验证指标，只用于快速发现输出整体是否明显跑偏。
     array = np.asarray(values, dtype=np.float64)
     return float(np.sum(array, dtype=np.float64))
 
@@ -50,6 +51,7 @@ def validation_metrics(actual: ArrayLike, expected: ArrayLike) -> ValidationMetr
 
     actual_array = np.asarray(actual, dtype=np.float64)
     expected_array = np.asarray(expected, dtype=np.float64)
+    # shape 不一致通常表示数组布局或输出读取有问题，应立即失败。
     if actual_array.shape != expected_array.shape:
         message = (
             "actual and expected must have the same shape: "
@@ -58,6 +60,7 @@ def validation_metrics(actual: ArrayLike, expected: ArrayLike) -> ValidationMetr
         raise ValueError(message)
 
     difference = actual_array - expected_array
+    # max_abs_error 能定位最坏点误差，relative_l2_error 反映整体场误差。
     max_abs_error = float(np.max(np.abs(difference)))
     expected_l2 = float(np.linalg.norm(expected_array.ravel()))
     denominator = expected_l2 if expected_l2 > 0.0 else 1.0

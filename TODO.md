@@ -32,6 +32,8 @@
   - 验收标准：至少输出 `max_abs_error`、`relative_l2_error` 和 `checksum`。
 - [x] 建立统一 benchmark runner。
   - 验收标准：能够重复运行各实现，排除初始化、编译和文件 I/O，输出 CSV。
+- [x] 补充已实现主链路的中文阅读注释。
+  - 验收标准：Python runner、Python 实现、共享验证/环境工具以及 C++、Fortran、Rust 原生实现的关键数据流、数组布局、边界条件、双缓冲和计时边界都有块级说明。
 
 ## 后续 benchmark
 

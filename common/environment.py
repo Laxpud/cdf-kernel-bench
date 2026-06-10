@@ -38,6 +38,7 @@ def dependency_versions(
 
     versions: dict[str, str | None] = {}
     for package in packages:
+        # 环境记录应尽量不中断 benchmark；缺失依赖用 None 进入结果元数据。
         try:
             versions[package] = metadata.version(package)
         except metadata.PackageNotFoundError:
@@ -52,6 +53,7 @@ def command_version(command: str) -> dict[str, str | None]:
     结果明确记录某个编译器或运行时当前不可用。
     """
 
+    # shutil.which 只检查当前 PATH，因此这里记录的是本次运行真正可见的工具链。
     path = shutil.which(command)
     command_info = {
         "command": command,
@@ -105,6 +107,7 @@ def cpu_info() -> dict[str, str | int | None]:
 def collect_environment() -> dict[str, Any]:
     """收集一次 benchmark 运行应随结果保存的环境元数据。"""
 
+    # schema_version 方便未来扩展字段时，让旧结果仍然可以被脚本识别。
     return {
         "schema_version": 1,
         "system": {

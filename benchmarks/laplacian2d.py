@@ -1,4 +1,9 @@
-"""`laplacian2d` 的统一验证和 benchmark runner。"""
+"""`laplacian2d` 的统一验证和 benchmark runner。
+
+本文件负责把一个 kernel 的完整实验链路串起来：生成输入、构造 reference、
+调用 Python 或原生实现、先验证数值误差，再在验证通过后计时并写出 CSV。
+具体数学公式和单个语言实现放在 ``kernels/laplacian2d/`` 中。
+"""
 
 from __future__ import annotations
 
@@ -39,6 +44,7 @@ from kernels.laplacian2d.python import (
 )
 
 
+# CSV schema 是跨语言结果的契约；新增或改名字段时需要同步文档和测试。
 CSV_FIELDS = [
     "kernel_name",
     "language",
@@ -94,6 +100,7 @@ def _format_float(value: float | None) -> str:
 def python_runtime_label(implementation: str) -> str:
     """返回 Python 实现对应的运行时标签。"""
 
+    # 不同 Python implementation 的性能含义不同，结果中要记录对应运行时。
     if implementation == "numpy_vectorized":
         return f"NumPy {np.__version__}"
     if implementation == "numba_jit":
@@ -118,6 +125,7 @@ def build_result_row(
 ) -> dict[str, str]:
     """组装一行 CSV 结果；验证失败时不填入正式计时字段。"""
 
+    # 验证失败仍保留误差和 checksum，便于调试；正式 timing 字段留空，避免被误用于对比。
     return {
         "kernel_name": KERNEL_NAME,
         "language": language,
@@ -150,6 +158,7 @@ def build_result_row(
 def parse_implementations(raw_value: str) -> list[str]:
     """解析逗号分隔的 Python implementation 列表。"""
 
+    # CLI 接收逗号分隔列表，内部统一转成去空白后的实现名称。
     selected = [part.strip() for part in raw_value.split(",") if part.strip()]
     if not selected:
         raise ValueError("at least one implementation must be selected")
@@ -177,16 +186,19 @@ def _time_repeated(
     if runs < 1:
         raise ValueError("runs must be at least 1")
 
+    # warm-up 不计入样本，用于稳定缓存、分支预测和 JIT 后执行状态。
     for _ in range(warmups):
         run(setup())
 
     samples: list[float] = []
     for _ in range(runs):
+        # 每个样本都从同一份初始状态重新开始，避免前一次运行污染下一次计时。
         state = setup()
         started_at = time.perf_counter()
         run(state)
         samples.append(time.perf_counter() - started_at)
 
+    # 使用中位数减少偶发系统调度和后台负载对结果的影响。
     wall_time_seconds = statistics.median(samples)
     time_per_step_seconds = wall_time_seconds / float(num_steps)
     throughput = active_cells * num_steps / wall_time_seconds / 1.0e6
@@ -211,10 +223,12 @@ def time_python_implementation(
     config = validate_config(input_field.shape[1], input_field.shape[0], num_steps)
 
     if implementation == "pure_python_loop":
+        # pure Python 使用 list[list[float]]，刻意暴露解释器循环开销。
         base_rows = input_field.tolist()
         ny, nx = input_field.shape
 
         def setup() -> tuple[list[list[float]], list[list[float]]]:
+            # list 版本没有廉价的整块复制视图，因此每次计时都复制每一行。
             current = [row[:] for row in base_rows]
             scratch = [[0.0 for _ in range(nx)] for _ in range(ny)]
             return current, scratch
@@ -223,6 +237,7 @@ def time_python_implementation(
             return run_pure_python_loop_prepared(state[0], state[1], num_steps)
 
     elif implementation == "numpy_vectorized":
+        # NumPy 版本复用预分配数组，计时只覆盖切片 stencil 表达式本身。
         current = np.empty_like(input_field)
         scratch = np.empty_like(input_field)
 
@@ -234,6 +249,7 @@ def time_python_implementation(
             return run_numpy_vectorized_prepared(state[0], state[1], num_steps)
 
     elif implementation == "numba_jit":
+        # 首次 JIT 编译不属于 kernel timing，因此在进入 repeated timing 前预热。
         warm_up_numba(input_field, num_steps)
         current = np.empty_like(input_field)
         scratch = np.empty_like(input_field)
@@ -271,6 +287,7 @@ def validate_python_implementations(
 
     results: dict[str, tuple[ValidationMetrics, bool]] = {}
     for implementation in implementations:
+        # 每个实现都与同一个 reference 比较，避免实现之间相互充当基准。
         actual = PYTHON_IMPLEMENTATIONS[implementation](input_field, num_steps)
         metrics = validation_metrics(actual, reference)
         results[implementation] = (
@@ -299,6 +316,7 @@ def print_validation_result(
 def native_implementations_from_args(args: argparse.Namespace) -> list[NativeImplementation]:
     """从显式 CLI 参数中收集可用原生实现。"""
 
+    # 原生实现不自动探测，避免把本机偶然存在的可执行文件混入结果。
     native_specs = [
         ("cpp", "cpp_native", getattr(args, "cpp_exe", None), args.cpp_flags),
         (
@@ -345,6 +363,7 @@ def load_native_field(path: Path) -> NDArray[np.float64]:
     """读取 native compute 模式写出的 row-major 文本矩阵。"""
 
     with path.open("r", encoding="utf-8") as file_obj:
+        # 第一行写 ny nx，后续按 row-major 顺序每行一个 float64 值。
         header = file_obj.readline().strip().split()
         if len(header) != 2:
             raise ValueError(f"invalid native output header in {path}")
@@ -362,6 +381,7 @@ def run_native_compute(
 ) -> NDArray[np.float64]:
     """调用 native compute 模式并读取输出数组。"""
 
+    # compute 模式只用于验证：原生程序写出完整数组，Python runner 读取后算误差。
     with tempfile.TemporaryDirectory(prefix="laplacian2d_") as directory:
         output_path = Path(directory) / f"{native.implementation}.txt"
         command = [
@@ -387,6 +407,7 @@ def parse_key_value_output(text: str) -> dict[str, str]:
     parsed: dict[str, str] = {}
     for raw_line in text.splitlines():
         line = raw_line.strip()
+        # 忽略空行和非 key=value 行，允许原生程序未来输出少量附加提示。
         if not line or "=" not in line:
             continue
         key, value = line.split("=", 1)
@@ -405,6 +426,7 @@ def time_native_implementation(
 ) -> TimingSummary:
     """调用 native bench 模式并转换为统一 timing 结构。"""
 
+    # bench 模式让原生程序自己计时，避免 Python subprocess 开销混入 kernel timing。
     command = [
         str(native.executable),
         "--mode",
@@ -433,6 +455,7 @@ def time_native_implementation(
 def write_csv(rows: list[dict[str, str]], output_path: Path) -> None:
     """将 benchmark 结果写入 CSV，必要时创建父目录。"""
 
+    # runner 默认写入 results/<kernel>/benchmarks/latest.csv，父目录可能尚不存在。
     output_path.parent.mkdir(parents=True, exist_ok=True)
     with output_path.open("w", encoding="utf-8", newline="") as file_obj:
         writer = csv.DictWriter(file_obj, fieldnames=CSV_FIELDS)
@@ -443,6 +466,7 @@ def write_csv(rows: list[dict[str, str]], output_path: Path) -> None:
 def add_common_arguments(parser: argparse.ArgumentParser) -> None:
     """为 validate 和 bench 子命令添加共享参数。"""
 
+    # validate 和 bench 必须接受同一组数学定义参数，确保验证对象就是计时对象。
     parser.add_argument("--nx", type=int, default=DEFAULT_NX, help="grid width")
     parser.add_argument("--ny", type=int, default=DEFAULT_NY, help="grid height")
     parser.add_argument(
@@ -514,6 +538,7 @@ def _build_input_and_reference(
 
     config = validate_config(args.nx, args.ny, args.steps)
     implementations = parse_implementations(args.implementations)
+    # 输入和 reference 在计时前生成；这些工作不属于 kernel timing。
     input_field = generate_input(config.nx, config.ny)
     reference = reference_laplacian2d(input_field, config.num_steps)
     return config, input_field, reference, implementations
@@ -525,6 +550,7 @@ def run_validate_command(args: argparse.Namespace) -> int:
     config, input_field, reference, implementations = _build_input_and_reference(args)
     print_native_availability(args)
 
+    # 先验证 Python 实现，再按用户显式传入的路径验证原生实现。
     python_results = validate_python_implementations(
         implementations,
         input_field,
@@ -561,6 +587,7 @@ def run_bench_command(args: argparse.Namespace) -> int:
     print_native_availability(args)
 
     rows: list[dict[str, str]] = []
+    # bench 也先验证；只有 validation_passed=true 的实现才会进入 timing。
     python_results = validate_python_implementations(
         implementations,
         input_field,
@@ -596,6 +623,7 @@ def run_bench_command(args: argparse.Namespace) -> int:
         print_validation_result(implementation, metrics, validation_passed)
 
     for native in native_implementations_from_args(args):
+        # 原生实现先跑 compute 模式输出数组，验证通过后才跑 bench 模式取时间。
         actual = run_native_compute(
             native,
             nx=config.nx,
