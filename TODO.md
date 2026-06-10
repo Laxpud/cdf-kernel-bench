@@ -3,7 +3,7 @@
 ## 文档初始化
 
 - [x] 建立英文根目录 `README.md`，说明项目定位、计划 benchmark、首次使用入口和贡献原则。
-- [x] 建立中文 `docs/README.cn.md`，作为中文文档导航入口。
+- [x] 建立中文 `docs/README.cn.md`，作为英文 `README.md` 的中文翻译版本。
 - [x] 建立中文技术文档，覆盖可行性、benchmark 设计、数据布局和结果解释。
 - [x] 更新 `AGENTS.md`，将代码注释规则从 Python 扩展到所有编程语言。
 

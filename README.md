@@ -1,5 +1,7 @@
 # cfd-kernel-bench
 
+[中文](docs/README.cn.md) | English
+
 `cfd-kernel-bench` is a small benchmark project for CFD-related scientific computing kernels.
 It focuses on representative kernels from CFD, LBM, and aeroacoustic post-processing rather than complete solvers.
 
@@ -60,7 +62,7 @@ When language-specific code is added, install the extensions you need for Python
 Start with:
 
 - `README.md` for the project overview;
-- `docs/README.cn.md` for the Chinese documentation index;
+- `docs/README.cn.md` for the Chinese README;
 - `TODO.md` for current milestones and acceptance criteria;
 - `PROJECT_PLAN.md` for the original planning notes;
 - the future `kernels/laplacian2d/` directory once the first benchmark is implemented.
