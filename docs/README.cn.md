@@ -111,6 +111,7 @@ C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，
 - `docs/project_structure.md`：目录职责；
 - `docs/native_build.md`：C++、Fortran 和 Rust 构建约定；
 - `docs/environment.md`：环境元数据记录；
+- `docs/laplacian2d_test_explanation.md`：`laplacian2d` 测试意义、数学形式和结果指标说明；
 - `docs/benchmark_design.md`、`docs/data_layout.md` 和 `docs/results_notes.md`：benchmark 规则。
 
 如果后续脚本支持 PDF 或 Word 导出，相关命令会记录在 `docs/README.cn.md` 中。
