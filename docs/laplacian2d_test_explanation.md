@@ -20,32 +20,38 @@
 
 连续形式的二维 Laplacian 通常写作：
 
-```text
-∇²u = ∂²u/∂x² + ∂²u/∂y²
-```
+$$
+\nabla^2 u =
+\frac{\partial^2 u}{\partial x^2}
++ \frac{\partial^2 u}{\partial y^2}
+$$
 
 `laplacian2d` 使用规则二维网格上的 5 点离散 stencil。输入数组记为 `in`，输出数组记为 `out`，数组 shape 固定为 `(ny, nx)`，其中 `j` 是 y 方向索引，`i` 是 x 方向索引。
 
 内部点的计算公式为：
 
-```text
-out[j, i] = in[j, i - 1] + in[j, i + 1]
-          + in[j - 1, i] + in[j + 1, i]
-          - 4.0 * in[j, i]
-```
+$$
+\mathrm{out}_{j,i}
+= \mathrm{in}_{j,i-1}
++ \mathrm{in}_{j,i+1}
++ \mathrm{in}_{j-1,i}
++ \mathrm{in}_{j+1,i}
+- 4.0\,\mathrm{in}_{j,i}
+$$
 
 计算范围为：
 
-```text
-1 <= j < ny - 1
-1 <= i < nx - 1
-```
+$$
+1 \le j < n_y - 1,
+\qquad
+1 \le i < n_x - 1
+$$
 
 因此每一步实际更新的内部网格点数量为：
 
-```text
-(nx - 2) * (ny - 2)
-```
+$$
+(n_x - 2)(n_y - 2)
+$$
 
 这个 benchmark 没有显式乘以 `1 / dx²` 或 `1 / dy²`。可以把它理解为使用归一化网格间距后的离散 Laplacian，或者把尺度因子合并到结果解释之外。这样做不会影响不同语言实现之间的公平比较，因为所有实现都使用同一公式。
 
@@ -53,12 +59,14 @@ out[j, i] = in[j, i - 1] + in[j, i + 1]
 
 每一步计算后，输出数组边界固定为 `0.0`：
 
-```text
-out[0, :]      = 0.0
-out[ny - 1, :] = 0.0
-out[:, 0]      = 0.0
-out[:, nx - 1] = 0.0
-```
+$$
+\begin{aligned}
+\mathrm{out}_{0,i} &= 0.0, \\
+\mathrm{out}_{n_y-1,i} &= 0.0, \\
+\mathrm{out}_{j,0} &= 0.0, \\
+\mathrm{out}_{j,n_x-1} &= 0.0.
+\end{aligned}
+$$
 
 边界点不参与 stencil 更新。这样可以避免 ghost cell、周期边界或复杂物理边界带来的额外差异，让第一阶段聚焦于核心内部网格计算。
 
@@ -68,10 +76,11 @@ out[:, nx - 1] = 0.0
 
 实现时通常使用两个数组做双缓冲：
 
-```text
-current -> next
-next    -> current
-```
+$$
+\mathrm{current} \rightarrow \mathrm{next},
+\qquad
+\mathrm{next} \rightarrow \mathrm{current}
+$$
 
 双缓冲的意义是避免在同一步中读写同一个数组导致数据依赖被改变。所有语言实现都必须保持相同的迭代次数和交换规则。
 
@@ -79,13 +88,16 @@ next    -> current
 
 输入数组使用确定性公式生成，目的是让所有语言在相同 `nx`、`ny` 下得到可复现的初始场：
 
-```text
-x = i / (nx - 1)
-y = j / (ny - 1)
-u[j, i] = 1.0 + 0.25*x - 0.5*y + 0.125*x*y
-        + 0.01*((i mod 17) - 8)
-        - 0.02*((j mod 19) - 9)
-```
+$$
+\begin{aligned}
+x &= \frac{i}{n_x - 1}, \\
+y &= \frac{j}{n_y - 1}, \\
+u_{j,i}
+&= 1.0 + 0.25x - 0.5y + 0.125xy \\
+&\quad + 0.01\left((i \bmod 17) - 8\right)
+- 0.02\left((j \bmod 19) - 9\right).
+\end{aligned}
+$$
 
 该公式只依赖基础浮点运算和整数取模，便于 Python、C++、Fortran 和 Rust 复现。它不是特定物理问题的初始条件，而是为验证和 benchmark 准备的稳定输入。
 
@@ -99,9 +111,9 @@ Python 侧使用 C-contiguous NumPy 数组，逻辑 shape 为：
 
 C++、Fortran 和 Rust 原生实现使用 row-major 一维数组保存相同逻辑布局，二维坐标到一维索引的映射为：
 
-```text
-index = j * nx + i
-```
+$$
+\mathrm{index}(j,i) = j n_x + i
+$$
 
 结果字段中的 `data_layout` 记录为：
 
@@ -157,35 +169,46 @@ row_major_2d_shape_ny_nx
 
 `max_abs_error` 关注单个网格点上最坏的绝对偏差：
 
-```text
-max_abs_error = max(abs(actual[j, i] - reference[j, i]))
-```
+$$
+\mathrm{max\_abs\_error}
+= \max_{j,i}
+\left|
+\mathrm{actual}_{j,i} - \mathrm{reference}_{j,i}
+\right|
+$$
 
 它适合发现局部错误，例如索引偏移、边界处理错误或某个方向邻居取错。
 
 `relative_l2_error` 关注整体输出场的相对偏差：
 
-```text
-relative_l2_error =
-    norm(actual - reference) / norm(reference)
-```
+$$
+\mathrm{relative\_l2\_error}
+=
+\frac{
+\left\lVert \mathrm{actual} - \mathrm{reference} \right\rVert_2
+}{
+\left\lVert \mathrm{reference} \right\rVert_2
+}
+$$
 
 它适合判断整体数值结果是否接近 reference。某些局部误差不一定造成很大的整体误差，因此它应和 `max_abs_error` 一起看。
 
 `checksum` 是输出数组元素求和：
 
-```text
-checksum = sum(actual)
-```
+$$
+\mathrm{checksum}
+= \sum_{j,i}\mathrm{actual}_{j,i}
+$$
 
 它方便快速定位结果是否明显不同，但不同错误有可能得到相近的 checksum，因此不能把 checksum 当作验证通过的充分条件。
 
 默认验证阈值为：
 
-```text
-max_abs_error <= 1e-12
-relative_l2_error <= 1e-12
-```
+$$
+\mathrm{max\_abs\_error} \le 10^{-12},
+\qquad
+\mathrm{relative\_l2\_error} \le 10^{-12}
+$$
 
 如果 `validation_passed=false`，runner 会保留误差和 checksum 字段，但不会写入正式 `wall_time_seconds`、`time_per_step_seconds` 和 `throughput_mcells_per_second`。这表示该实现可以继续调试，但不能进入正式性能结论。
 
@@ -203,16 +226,23 @@ relative_l2_error <= 1e-12
 
 `time_per_step_seconds` 用来把多步运行归一化到每一步：
 
-```text
-time_per_step_seconds = wall_time_seconds / num_steps
-```
+$$
+\mathrm{time\_per\_step\_seconds}
+=
+\frac{\mathrm{wall\_time\_seconds}}{\mathrm{num\_steps}}
+$$
 
 `throughput_mcells_per_second` 表示每秒完成多少百万个内部网格点更新：
 
-```text
-throughput_mcells_per_second =
-    (nx - 2) * (ny - 2) * num_steps / wall_time_seconds / 1e6
-```
+$$
+\mathrm{throughput\_mcells\_per\_second}
+=
+\frac{
+(n_x - 2)(n_y - 2)\,\mathrm{num\_steps}
+}{
+\mathrm{wall\_time\_seconds} \times 10^6
+}
+$$
 
 这个吞吐量只统计内部点，因为边界固定为零，不执行同样的 5 点 stencil 更新。
 
