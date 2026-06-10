@@ -1,0 +1,69 @@
+# Benchmark 设计
+
+## 设计原则
+
+本项目只实现代表性计算核，不实现完整求解器。每个 benchmark 都应尽量小、独立、可验证，并能对应真实科学计算中的常见瓶颈。
+
+所有语言版本必须保持相同的数学定义，包括离散格式、边界条件、数据规模、迭代次数、浮点精度和验证标准。性能差异应尽量来自语言、编译器、运行时和实现方式，而不是来自算法差异。
+
+## 验证优先
+
+每个 benchmark 都必须先通过数值验证，再记录性能结果。推荐至少记录：
+
+```text
+max_abs_error
+relative_l2_error
+checksum
+```
+
+不同语言的浮点结果不要求 bitwise identical，但必须满足文档中定义的误差阈值。若验证失败，不应把对应计时结果作为有效性能数据。
+
+## 计时边界
+
+kernel timing 默认只包含核心计算循环。除非某个 benchmark 明确说明，否则不要计入：
+
+- 输入生成；
+- 内存分配；
+- 文件读取或写入；
+- 编译时间；
+- Numba 首次 JIT 编译时间；
+- 结果验证和绘图时间。
+
+建议使用 warm-up 和 repeated runs，报告稳定值，并在结果中记录重复次数和统计口径。
+
+## 计划 benchmark
+
+### `laplacian2d`
+
+用于测试二维 stencil 访问、内存带宽、循环结构和 Python 向量化差异。
+
+第一版建议采用固定边界或周期边界中的一种，并在文档中明确循环范围。它是项目模板，应最先完成完整验证和计时闭环。
+
+### `scalar_advection2d`
+
+用于测试 CFD residual 计算结构。第一版只计算二维标量对流方程 residual，不推进完整时间步。
+
+建议包含 cell-centered 数据、ghost cells、周期边界、x/y 方向通量和 L2 residual。格式可先选择一阶或二阶差分，但所有语言版本必须一致。
+
+### `lbm_d2q9`
+
+用于测试 LBM 主计算负载。第一版应限定为 D2Q9、BGK collision、periodic boundary、宏观变量计算、collision 和 streaming。
+
+不应在第一版加入复杂边界条件、湍流模型、多相流或工程算例。pull/push streaming 与 SoA/AoS 布局可以作为后续对比维度逐步加入。
+
+### `fwh_surface_integral`
+
+用于测试气动声学后处理中的三重循环、retarded time 查找、线性插值和表面积分。
+
+第一版应使用合成数据，避免真实 FW-H 输入格式、复杂几何和完整 Farassat 1A 公式带来的范围膨胀。
+
+## Python 实现分类
+
+Python 结果必须明确标记实现类型：
+
+- `pure_python_loop`：测试解释器循环开销。
+- `numpy_vectorized`：测试向量化表达和底层数组库性能。
+- `numba_jit`：测试 JIT 后显式循环性能。
+- `python_native_binding`：测试 Python 作为 glue language 调用原生库的模式。
+
+不要只写“Python 比某语言快或慢”，必须说明是哪一种 Python 实现。

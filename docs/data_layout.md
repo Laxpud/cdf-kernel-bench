@@ -1,0 +1,55 @@
+# 数据布局
+
+## 为什么要记录数据布局
+
+科学计算性能高度依赖内存访问模式。同一个数学公式，如果数组维度顺序、行列主序或循环顺序不同，cache 命中率、SIMD 效果和预取行为都可能发生明显变化。
+
+因此 benchmark 结果必须记录数据布局，不能只记录语言名称。
+
+## 基本概念
+
+SoA 表示 structure of arrays，通常把同一物理量或同一方向的数据连续存放。AoS 表示 array of structures，通常把同一个格点上的多个变量放在一起。
+
+在 LBM 中可以用下面两种布局表示 D2Q9 分布函数：
+
+```text
+SoA: f[q, i, j]
+AoS: f[i, j, q]
+```
+
+两种布局都可能有合理使用场景，但必须在 benchmark 配置和结果中明确记录。
+
+## 行主序与列主序
+
+C、C++、Rust、NumPy 默认更接近行主序习惯，最后一个索引通常连续。Fortran 默认是列主序，第一个索引通常连续。
+
+这并不意味着某一种语言天然更快，而是说明循环顺序应与实际内存布局一起记录。若不同语言为了保持连续访问而采用不同循环顺序，文档中必须说明它们仍然对应相同数学定义。
+
+## 记录要求
+
+每条 benchmark 结果建议至少记录：
+
+```text
+data_layout
+index_order
+memory_order
+precision
+array_shape
+loop_order
+```
+
+对于 `lbm_d2q9`，还应记录：
+
+```text
+streaming_scheme
+q_axis_position
+macroscopic_variable_layout
+```
+
+其中 `streaming_scheme` 建议使用 `pull` 或 `push`，`q_axis_position` 建议使用 `first` 或 `last`。
+
+## 实现建议
+
+第一阶段不要同时比较太多布局。`laplacian2d` 只需要先固定一种清晰布局，保证验证和 runner 稳定。
+
+进入 `lbm_d2q9` 后，再有计划地比较 SoA/AoS 和 pull/push。每次只新增一个对比维度，避免性能结果难以解释。

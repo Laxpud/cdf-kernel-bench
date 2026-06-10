@@ -1,0 +1,52 @@
+# TODO
+
+## 文档初始化
+
+- [x] 建立英文根目录 `README.md`，说明项目定位、计划 benchmark、首次使用入口和贡献原则。
+- [x] 建立中文 `docs/README.cn.md`，作为中文文档导航入口。
+- [x] 建立中文技术文档，覆盖可行性、benchmark 设计、数据布局和结果解释。
+- [x] 更新 `AGENTS.md`，将代码注释规则从 Python 扩展到所有编程语言。
+
+## 项目骨架
+
+- [ ] 创建基础目录结构。
+  - 验收标准：包含 `benchmarks/`、`common/`、`kernels/` 和 `docs/`，目录职责在文档中有说明。
+- [ ] 确定 Python 项目配置。
+  - 验收标准：提供 `pyproject.toml`，声明运行 benchmark 所需的最小 Python 依赖。
+- [ ] 确定原生语言构建入口。
+  - 验收标准：明确 C++、Fortran、Rust 的构建方式，并记录优化选项和可复现要求。
+- [ ] 添加统一环境记录方式。
+  - 验收标准：benchmark 结果能够记录 CPU、操作系统、编译器、运行时和依赖版本。
+
+## `laplacian2d` 最小闭环
+
+- [ ] 定义 `laplacian2d` 的数学形式、边界条件、输入规模和误差阈值。
+  - 验收标准：对应 README 或技术文档中可以清楚复现实验定义。
+- [ ] 实现 Python reference version。
+  - 验收标准：生成确定性输入，输出可作为其他语言版本的验证基准。
+- [ ] 实现 pure Python loop、NumPy 和 Numba 三类 Python 版本。
+  - 验收标准：三类实现均通过同一套验证脚本，并在结果中明确标记 implementation type。
+- [ ] 实现 Fortran、C++ 和 Rust 版本。
+  - 验收标准：所有原生实现使用相同离散格式、精度、边界条件和迭代次数。
+- [ ] 建立统一验证脚本。
+  - 验收标准：至少输出 `max_abs_error`、`relative_l2_error` 和 `checksum`。
+- [ ] 建立统一 benchmark runner。
+  - 验收标准：能够重复运行各实现，排除初始化、编译和文件 I/O，输出 CSV。
+
+## 后续 benchmark
+
+- [ ] 实现 `lbm_d2q9`。
+  - 验收标准：至少包含 D2Q9、BGK collision、periodic boundary、pull 或 push streaming，并记录 MLUPS。
+- [ ] 实现 `scalar_advection2d`。
+  - 验收标准：只计算 residual，不扩展为完整 CFD 求解器，并记录边界处理和数据布局。
+- [ ] 实现 `fwh_surface_integral`。
+  - 验收标准：使用合成时间历程数据，覆盖 retarded time、线性插值和表面积分三重循环。
+
+## 结果展示
+
+- [ ] 生成 Markdown 表格。
+  - 验收标准：可以按 kernel、语言、实现类型和数据规模比较结果。
+- [ ] 生成图表。
+  - 验收标准：至少包含 wall time、相对加速比和规模变化趋势。
+- [ ] 编写结果解释说明。
+  - 验收标准：明确测试环境、数据布局、验证误差和不能外推的结论边界。
