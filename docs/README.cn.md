@@ -14,7 +14,7 @@
 - `lbm_d2q9`：D2Q9 BGK LBM collision-streaming kernel，用于测试规则网格更新性能。
 - `fwh_surface_integral`：简化 retarded-time surface integral，用于测试气动声学后处理计算。
 
-第一个里程碑已完成 `laplacian2d` 工作流。当前 Python 侧工作流也包含 `scalar_advection2d`。
+第一个里程碑已完成 `laplacian2d` 工作流。当前工作流也包含 `scalar_advection2d`。
 
 ## 这个项目适合做什么
 
@@ -92,7 +92,7 @@ cd cfd-kernel-bench
 .venv\Scripts\python.exe -m common.environment --pretty
 ```
 
-当前可运行的 Python 侧里程碑已提供确定性输入生成、数值验证、重复计时和 CSV 输出：
+当前可运行里程碑已提供确定性输入生成、数值验证、重复计时和 CSV 输出：
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
@@ -101,8 +101,8 @@ cd cfd-kernel-bench
 .venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
-默认 Python runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
-对于 `laplacian2d`，C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
+默认 runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
+C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
 默认 CSV 输出按 kernel 分组，例如 `results/laplacian2d/benchmarks/latest.csv` 或 `results/scalar_advection2d/benchmarks/latest.csv`；只有需要长期保留某次具名运行时，才需要显式传入 `--output`。
 
 除非某个 benchmark 明确说明，否则初始化、编译、文件 I/O 和 Numba 首次 JIT 编译不应混入 kernel timing。

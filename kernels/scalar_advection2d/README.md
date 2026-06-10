@@ -93,6 +93,18 @@ Python 侧统一入口：
 - `numpy_vectorized`
 - `numba_jit`
 
-## 后续扩展
+原生可执行文件需要显式传入：
 
-当前只实现 Python 侧最小闭环。后续若要加入 C++、Fortran 和 Rust 版本，应沿用与 `laplacian2d` 相同的原生 CLI 协议，并保持这里定义的 residual、周期边界、精度和布局不变。
+```bash
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d validate --cpp-exe build/native/scalar_advection2d/cpp/scalar_advection2d.exe
+.venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --rust-exe build/native/scalar_advection2d/rust/release/scalar_advection2d.exe
+```
+
+## 语言子目录职责
+
+- `python/`：保存 reference、pure Python loop、NumPy、Numba 以及未来的 native binding 入口；
+- `cpp/`：保存 C++20 实现；
+- `fortran/`：保存 Fortran 实现；
+- `rust/`：保存 Rust stable 实现。
+
+所有实现必须服从同一份 residual 定义。若未来需要改变定义，应先更新本文件和相关验证规则，再同步修改所有语言版本。

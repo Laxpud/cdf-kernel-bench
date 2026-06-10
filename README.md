@@ -14,7 +14,7 @@ The goal is to compare performance, implementation complexity, and maintainabili
 - `lbm_d2q9`: D2Q9 BGK LBM collision-streaming kernel for regular-grid update performance.
 - `fwh_surface_integral`: simplified retarded-time surface integral for aeroacoustic post-processing.
 
-The first milestone completed the `laplacian2d` workflow. The current Python-side workflow also includes `scalar_advection2d`.
+The first milestone completed the `laplacian2d` workflow. The current workflow also includes `scalar_advection2d`.
 
 ## What This Project Is For
 
@@ -92,7 +92,7 @@ You can record the current benchmark environment with:
 .venv\Scripts\python.exe -m common.environment --pretty
 ```
 
-The runnable Python-side milestones provide deterministic input generation, validation, repeated timing, and CSV output:
+The runnable milestones provide deterministic input generation, validation, repeated timing, and CSV output:
 
 ```bash
 .venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
@@ -101,8 +101,8 @@ The runnable Python-side milestones provide deterministic input generation, vali
 .venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
-By default, each Python-side runner validates and times `pure_python_loop`, `numpy_vectorized`, and `numba_jit`.
-For `laplacian2d`, native C++, Fortran, and Rust executables are enabled only when their paths are passed explicitly, for example with `--cpp-exe`, `--fortran-exe`, or `--rust-exe`.
+By default, each runner validates and times `pure_python_loop`, `numpy_vectorized`, and `numba_jit`.
+Native C++, Fortran, and Rust executables are enabled only when their paths are passed explicitly, for example with `--cpp-exe`, `--fortran-exe`, or `--rust-exe`.
 Default CSV output is grouped by kernel, for example `results/laplacian2d/benchmarks/latest.csv` or `results/scalar_advection2d/benchmarks/latest.csv`; use `--output` only when you want to keep a named run.
 
 Initialization, compilation, file I/O, and the first Numba JIT compilation should not be mixed into kernel timing unless a benchmark explicitly says so.

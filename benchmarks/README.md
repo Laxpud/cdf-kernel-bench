@@ -4,7 +4,7 @@
 
 本目录不保存某个语言专属的 kernel 实现。每个 runner 应从 `kernels/` 读取对应 benchmark 的实现入口，并复用 `common/` 中的验证、计时和环境记录工具。
 
-当前已围绕 `laplacian2d` 和 `scalar_advection2d` 建立 Python 侧最小闭环：
+当前已围绕 `laplacian2d` 和 `scalar_advection2d` 建立验证、计时和结果记录闭环：
 
 - 生成确定性输入；
 - 调用 reference implementation；

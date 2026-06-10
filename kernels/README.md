@@ -19,6 +19,6 @@ kernels/
 当前已有：
 
 - `laplacian2d`：包含 Python、C++、Fortran 和 Rust 实现；
-- `scalar_advection2d`：包含 Python reference、pure Python loop、NumPy 和 Numba 实现。
+- `scalar_advection2d`：包含 Python、C++、Fortran 和 Rust 实现。
 
-后续为 `scalar_advection2d` 增加原生实现时，应先复用当前数学定义和验证规则，再加入 C++、Fortran 和 Rust 代码。
+后续新增 kernel 时，应先固定数学定义和验证规则，再复制到不同语言实现中。

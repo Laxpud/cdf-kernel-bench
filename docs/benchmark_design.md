@@ -61,7 +61,7 @@ out[j, i] = in[j, i - 1] + in[j, i + 1]
 
 用于测试 CFD residual 计算结构。第一版只计算二维标量对流方程 residual，不推进完整时间步。
 
-当前 Python 侧已固定为 cell-centered 标量场、一圈 periodic ghost cells 和常速度一阶迎风格式。内部场 shape 为 `(ny, nx)`，ghost cells 在每次 residual 计算前从相对侧复制。
+当前已固定为 cell-centered 标量场、一圈 periodic ghost cells 和常速度一阶迎风格式。内部场 shape 为 `(ny, nx)`，ghost cells 在每次 residual 计算前从相对侧复制。
 
 固定参数为：
 
@@ -90,7 +90,7 @@ residual[j, i] = -(
 .venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 ```
 
-默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。后续加入 C++、Fortran 和 Rust 时，必须复用同一 residual、周期边界、精度和数据布局。
+默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。C++、Fortran 和 Rust 原生实现需要先按 `docs/native_build.md` 构建，再通过 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe` 显式传入 runner。所有语言版本必须复用同一 residual、周期边界、精度和数据布局。
 
 ### `lbm_d2q9`
 

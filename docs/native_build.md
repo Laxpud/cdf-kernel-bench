@@ -20,6 +20,7 @@ build/native/<kernel_name>/<language>/
 
 ```bash
 g++ -O3 -DNDEBUG -std=c++20 -o build/native/laplacian2d/cpp/laplacian2d kernels/laplacian2d/cpp/laplacian2d.cpp
+g++ -O3 -DNDEBUG -std=c++20 -o build/native/scalar_advection2d/cpp/scalar_advection2d kernels/scalar_advection2d/cpp/scalar_advection2d.cpp
 ```
 
 也可以使用 `clang++`。如果使用 `-march=native`、链接外部库或启用平台相关选项，必须在结果中记录完整 `compiler_flags`。
@@ -28,7 +29,8 @@ Windows 上可以使用 MSVC `cl`：
 
 ```bat
 call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
-cl /nologo /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\native\laplacian2d\cpp\laplacian2d.exe
+cl /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\native\laplacian2d\cpp\laplacian2d.exe /Fo:build\native\laplacian2d\cpp\laplacian2d.obj
+cl /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\scalar_advection2d\cpp\scalar_advection2d.cpp /Fe:build\native\scalar_advection2d\cpp\scalar_advection2d.exe /Fo:build\native\scalar_advection2d\cpp\scalar_advection2d.obj
 ```
 
 若使用 Intel oneAPI C++ `icx`，需要同时具备 MSVC linker 环境和 oneAPI 运行时库路径。推荐先初始化 MSVC，再初始化 oneAPI：
@@ -36,7 +38,8 @@ cl /nologo /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\
 ```bat
 call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
 call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64
-icx /nologo /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\native\laplacian2d\cpp\laplacian2d.exe
+icx /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\native\laplacian2d\cpp\laplacian2d.exe /Fo:build\native\laplacian2d\cpp\laplacian2d.obj
+icx /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\scalar_advection2d\cpp\scalar_advection2d.cpp /Fe:build\native\scalar_advection2d\cpp\scalar_advection2d.exe /Fo:build\native\scalar_advection2d\cpp\scalar_advection2d.obj
 ```
 
 ## Fortran
@@ -47,6 +50,7 @@ icx /nologo /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build
 
 ```bash
 gfortran -O3 -o build/native/laplacian2d/fortran/laplacian2d kernels/laplacian2d/fortran/laplacian2d.f90
+gfortran -O3 -o build/native/scalar_advection2d/fortran/scalar_advection2d kernels/scalar_advection2d/fortran/scalar_advection2d.f90
 ```
 
 Windows + Intel oneAPI 推荐在 oneAPI 专用终端中构建，或先初始化环境：
@@ -55,6 +59,7 @@ Windows + Intel oneAPI 推荐在 oneAPI 专用终端中构建，或先初始化�
 call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
 call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64
 ifx /O2 /nologo kernels\laplacian2d\fortran\laplacian2d.f90 /exe:build\native\laplacian2d\fortran\laplacian2d.exe
+ifx /O2 /nologo kernels\scalar_advection2d\fortran\scalar_advection2d.f90 /exe:build\native\scalar_advection2d\fortran\scalar_advection2d.exe
 ```
 
 使用 `ifx` 时必须确认同一个终端里能找到 Microsoft linker `link.exe` 和 Intel Fortran 运行时库。`ifx --version` 能输出版本只说明编译器前端可见，不等于可以完成可执行文件链接。若只运行 `ifx /c file.f90` 成功但链接失败，应先修复 Visual Studio Build Tools 或 oneAPI 专用终端环境，再记录正式 benchmark。
@@ -67,12 +72,14 @@ ifx /O2 /nologo kernels\laplacian2d\fortran\laplacian2d.f90 /exe:build\native\la
 
 ```bash
 cargo build --release --manifest-path kernels/laplacian2d/rust/Cargo.toml --target-dir build/native/laplacian2d/rust
+cargo build --release --manifest-path kernels/scalar_advection2d/rust/Cargo.toml --target-dir build/native/scalar_advection2d/rust
 ```
 
 构建后的可执行文件位于：
 
 ```text
 build/native/laplacian2d/rust/release/laplacian2d.exe
+build/native/scalar_advection2d/rust/release/scalar_advection2d.exe
 ```
 
 Linux 或 macOS 上通常没有 `.exe` 后缀。不要直接使用 Cargo 默认的 `kernels/laplacian2d/rust/target/` 作为正式 benchmark 产物目录；该默认目录只适合临时开发检查。
@@ -83,6 +90,7 @@ Windows 上如果 `cargo` 不在当前 PATH，但已安装到用户目录，可�
 
 ```bat
 "C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\laplacian2d\rust\Cargo.toml --target-dir build\native\laplacian2d\rust
+"C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\scalar_advection2d\rust\Cargo.toml --target-dir build\native\scalar_advection2d\rust
 ```
 
 ## 可复现要求
@@ -104,9 +112,9 @@ wall_time
 
 不要只记录“C++”或“Rust”这样的语言名称；必须能看出具体编译器、版本和优化选项。
 
-## `laplacian2d` 原生 CLI 约定
+## 原生 CLI 约定
 
-第一阶段 C++、Fortran 和 Rust 实现都支持相同的命令行形态：
+`laplacian2d` 和 `scalar_advection2d` 的 C++、Fortran 和 Rust 实现都支持相同的命令行形态：
 
 ```text
 --mode compute --nx N --ny M --steps S --output path

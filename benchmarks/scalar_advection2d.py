@@ -11,7 +11,9 @@ import argparse
 import csv
 import platform
 import statistics
+import subprocess
 import sys
+import tempfile
 import time
 from dataclasses import dataclass
 from importlib import metadata
@@ -75,6 +77,16 @@ class TimingSummary:
     wall_time_seconds: float
     time_per_step_seconds: float
     throughput_mcells_per_second: float
+
+
+@dataclass(frozen=True)
+class NativeImplementation:
+    """保存一个可选原生可执行文件的 runner 配置。"""
+
+    language: str
+    implementation: str
+    executable: Path
+    compiler_flags: str
 
 
 def _format_float(value: float | None) -> str:
@@ -322,6 +334,145 @@ def print_validation_result(
     )
 
 
+def native_implementations_from_args(args: argparse.Namespace) -> list[NativeImplementation]:
+    """从显式 CLI 参数中收集可用原生实现。"""
+
+    # 原生实现不自动探测，避免把本机偶然存在的可执行文件混入结果。
+    native_specs = [
+        ("cpp", "cpp_native", getattr(args, "cpp_exe", None), args.cpp_flags),
+        (
+            "fortran",
+            "fortran_native",
+            getattr(args, "fortran_exe", None),
+            args.fortran_flags,
+        ),
+        ("rust", "rust_native", getattr(args, "rust_exe", None), args.rust_flags),
+    ]
+    implementations: list[NativeImplementation] = []
+    for language, implementation, executable, flags in native_specs:
+        if executable is None:
+            continue
+        implementations.append(
+            NativeImplementation(
+                language=language,
+                implementation=implementation,
+                executable=Path(executable),
+                compiler_flags=flags,
+            ),
+        )
+    return implementations
+
+
+def print_native_availability(args: argparse.Namespace) -> None:
+    """提示未通过显式参数启用的原生实现。"""
+
+    missing = []
+    if getattr(args, "cpp_exe", None) is None:
+        missing.append("cpp_native (--cpp-exe)")
+    if getattr(args, "fortran_exe", None) is None:
+        missing.append("fortran_native (--fortran-exe)")
+    if getattr(args, "rust_exe", None) is None:
+        missing.append("rust_native (--rust-exe)")
+    if missing:
+        print(
+            "native unavailable unless explicitly enabled: " + ", ".join(missing),
+            file=sys.stderr,
+        )
+
+
+def load_native_field(path: Path) -> NDArray[np.float64]:
+    """读取 native compute 模式写出的 row-major 文本矩阵。"""
+
+    with path.open("r", encoding="utf-8") as file_obj:
+        # 第一行写 ny nx，后续按 row-major 顺序每行一个 float64 值。
+        header = file_obj.readline().strip().split()
+        if len(header) != 2:
+            raise ValueError(f"invalid native output header in {path}")
+        ny, nx = (int(header[0]), int(header[1]))
+        values = np.loadtxt(file_obj, dtype=np.float64)
+    return np.asarray(values, dtype=np.float64).reshape((ny, nx))
+
+
+def run_native_compute(
+    native: NativeImplementation,
+    *,
+    nx: int,
+    ny: int,
+    num_steps: int,
+) -> NDArray[np.float64]:
+    """调用 native compute 模式并读取输出 residual。"""
+
+    # compute 模式只用于验证：原生程序写出完整数组，Python runner 读取后算误差。
+    with tempfile.TemporaryDirectory(prefix="scalar_advection2d_") as directory:
+        output_path = Path(directory) / f"{native.implementation}.txt"
+        command = [
+            str(native.executable),
+            "--mode",
+            "compute",
+            "--nx",
+            str(nx),
+            "--ny",
+            str(ny),
+            "--steps",
+            str(num_steps),
+            "--output",
+            str(output_path),
+        ]
+        subprocess.run(command, capture_output=True, check=True, text=True)
+        return load_native_field(output_path)
+
+
+def parse_key_value_output(text: str) -> dict[str, str]:
+    """解析 native bench 模式输出的 ``key=value`` 行。"""
+
+    parsed: dict[str, str] = {}
+    for raw_line in text.splitlines():
+        line = raw_line.strip()
+        # 忽略空行和非 key=value 行，允许原生程序未来输出少量附加提示。
+        if not line or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        parsed[key.strip()] = value.strip()
+    return parsed
+
+
+def time_native_implementation(
+    native: NativeImplementation,
+    *,
+    nx: int,
+    ny: int,
+    num_steps: int,
+    warmups: int,
+    runs: int,
+) -> TimingSummary:
+    """调用 native bench 模式并转换为统一 timing 结构。"""
+
+    # bench 模式让原生程序自己计时，避免 Python subprocess 开销混入 kernel timing。
+    command = [
+        str(native.executable),
+        "--mode",
+        "bench",
+        "--nx",
+        str(nx),
+        "--ny",
+        str(ny),
+        "--steps",
+        str(num_steps),
+        "--warmups",
+        str(warmups),
+        "--runs",
+        str(runs),
+    ]
+    completed = subprocess.run(command, capture_output=True, check=True, text=True)
+    parsed = parse_key_value_output(completed.stdout)
+    return TimingSummary(
+        samples=(),
+        wall_time_seconds=float(parsed["wall_time_seconds"]),
+        time_per_step_seconds=float(parsed["time_per_step_seconds"]),
+        throughput_mcells_per_second=float(parsed["throughput_mcells_per_second"]),
+    )
+
+
 def write_csv(rows: list[dict[str, str]], output_path: Path) -> None:
     """将 benchmark 结果写入 CSV，必要时创建父目录。"""
 
@@ -361,6 +512,16 @@ def add_common_arguments(parser: argparse.ArgumentParser) -> None:
         default=RELATIVE_L2_TOL,
         help="relative L2 error tolerance",
     )
+    parser.add_argument("--cpp-exe", type=Path, help="optional C++ executable")
+    parser.add_argument("--fortran-exe", type=Path, help="optional Fortran executable")
+    parser.add_argument("--rust-exe", type=Path, help="optional Rust executable")
+    parser.add_argument("--cpp-flags", default="unknown", help="recorded C++ flags")
+    parser.add_argument(
+        "--fortran-flags",
+        default="unknown",
+        help="recorded Fortran flags",
+    )
+    parser.add_argument("--rust-flags", default="unknown", help="recorded Rust flags")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -407,7 +568,9 @@ def run_validate_command(args: argparse.Namespace) -> int:
     """执行 validate 子命令。"""
 
     config, input_field, reference, implementations = _build_input_and_reference(args)
+    print_native_availability(args)
 
+    # 先验证 Python 实现，再按用户显式传入的路径验证原生实现。
     python_results = validate_python_implementations(
         implementations,
         input_field,
@@ -422,6 +585,18 @@ def run_validate_command(args: argparse.Namespace) -> int:
         print_validation_result(implementation, metrics, validation_passed)
         failed = failed or not validation_passed
 
+    for native in native_implementations_from_args(args):
+        actual = run_native_compute(
+            native,
+            nx=config.nx,
+            ny=config.ny,
+            num_steps=config.num_steps,
+        )
+        metrics = validation_metrics(actual, reference)
+        validation_passed = metrics.passed(args.max_abs_tol, args.relative_l2_tol)
+        print_validation_result(native.implementation, metrics, validation_passed)
+        failed = failed or not validation_passed
+
     return 1 if failed else 0
 
 
@@ -429,6 +604,7 @@ def run_bench_command(args: argparse.Namespace) -> int:
     """执行 bench 子命令并写出 CSV。"""
 
     config, input_field, reference, implementations = _build_input_and_reference(args)
+    print_native_availability(args)
 
     rows: list[dict[str, str]] = []
     # bench 也先验证；只有 validation_passed=true 的实现才会进入 timing。
@@ -466,6 +642,41 @@ def run_bench_command(args: argparse.Namespace) -> int:
         )
         print_validation_result(implementation, metrics, validation_passed)
 
+    for native in native_implementations_from_args(args):
+        # 原生实现先跑 compute 模式输出 residual，验证通过后才跑 bench 模式取时间。
+        actual = run_native_compute(
+            native,
+            nx=config.nx,
+            ny=config.ny,
+            num_steps=config.num_steps,
+        )
+        metrics = validation_metrics(actual, reference)
+        validation_passed = metrics.passed(args.max_abs_tol, args.relative_l2_tol)
+        timing = None
+        if validation_passed:
+            timing = time_native_implementation(
+                native,
+                nx=config.nx,
+                ny=config.ny,
+                num_steps=config.num_steps,
+                warmups=args.warmups,
+                runs=args.runs,
+            )
+        rows.append(
+            build_result_row(
+                config=config,
+                language=native.language,
+                implementation=native.implementation,
+                compiler_or_runtime=str(native.executable),
+                compiler_flags=native.compiler_flags,
+                metrics=metrics,
+                runs=args.runs,
+                timing=timing,
+                validation_passed=validation_passed,
+            ),
+        )
+        print_validation_result(native.implementation, metrics, validation_passed)
+
     write_csv(rows, args.output)
     print(f"wrote {args.output}")
     return 0 if all(row["validation_passed"] == "true" for row in rows) else 1
@@ -478,7 +689,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.func(args)
-    except (OSError, ValueError) as exc:
+    except (OSError, ValueError, subprocess.CalledProcessError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
