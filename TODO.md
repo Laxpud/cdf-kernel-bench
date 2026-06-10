@@ -52,9 +52,11 @@
 
 - [x] 规范结果目录结构。
   - 验收标准：`results/README.md` 说明 smoke、正式 benchmark、图表和汇总文件的分目录规则；`laplacian2d` 默认输出不再平铺到 `results/` 根目录。
-- [ ] 生成 Markdown 表格。
+- [x] 生成 Markdown 表格。
   - 验收标准：可以按 kernel、语言、实现类型和数据规模比较结果。
-- [ ] 生成图表。
+  - 已完成：新增 `common.results_display`，可从已有 CSV 生成 `results/summaries/latest.md`。
+- [x] 生成图表。
   - 验收标准：至少包含 wall time、相对加速比和规模变化趋势。
+  - 已完成：默认生成每个 kernel 的 `wall_time.svg`、`relative_speedup.svg` 和 `scale_trend.svg`。
 - [x] 编写结果解释说明。
   - 验收标准：明确测试环境、数据布局、验证误差和不能外推的结论边界。

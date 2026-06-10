@@ -42,7 +42,32 @@ validation_error
 - Markdown table：适合在文档和 README 中展示少量结果；
 - PNG plots：适合展示趋势、加速比和布局对比。
 
-第一阶段只需要 CSV。绘图和 Markdown 汇总可以等结果字段稳定后再添加。
+当前已提供 `common.results_display`，可以从已有 CSV 生成 Markdown 表格和
+SVG 图表。该工具只读取 CSV，不重新运行 kernel，因此不会改变任何验证或
+计时边界：
+
+```bash
+.venv\Scripts\python.exe -m common.results_display --results-root results
+```
+
+默认读取 `results/<kernel_name>/benchmarks/*.csv`，输出跨 kernel 汇总：
+
+```text
+results/summaries/latest.md
+```
+
+并为每个 kernel 输出三类 SVG 图表：
+
+```text
+results/<kernel_name>/plots/wall_time.svg
+results/<kernel_name>/plots/relative_speedup.svg
+results/<kernel_name>/plots/scale_trend.svg
+```
+
+如果同一 kernel 只有一个数据规模，`scale_trend.svg` 只能显示单点趋势。
+需要观察规模变化时，应保留多个不同 `array_size` 的 CSV，例如 `256x256`、
+`512x512` 和 `768x768`。如果小规模结果差异太接近，可以适度增加 `--nx`、
+`--ny` 或 `--steps`，但必须保持数学定义、边界条件和验证阈值不变。
 
 ## 结果目录约定
 
@@ -51,6 +76,7 @@ validation_error
 ```text
 results/
   README.md
+  summaries/
   <kernel_name>/
     smoke/
     benchmarks/
@@ -58,10 +84,11 @@ results/
     summaries/
 ```
 
+- `summaries/`：保存跨 kernel Markdown 汇总，例如 `results/summaries/latest.md`。
 - `smoke/`：保存小规模冒烟测试结果，只用于确认实现链路和验证逻辑可用，不作为正式性能结论。
 - `benchmarks/`：保存正式 repeated timing 结果。`laplacian2d` runner 默认写入 `results/laplacian2d/benchmarks/latest.csv`。
 - `plots/`：保存由结果 CSV 生成的图表。
-- `summaries/`：保存由原始结果整理出的 Markdown 或其他摘要。
+- `<kernel_name>/summaries/`：保存某个 kernel 的局部 Markdown 或其他摘要。
 
 需要保留多次运行时，文件名应写清实现组合、数据规模、步数或日期等场景信息。不要把所有 CSV 平铺在 `results/` 根目录。
 
@@ -105,11 +132,14 @@ throughput_mcells_per_second =
 
 ## 图表建议
 
-后续可以生成：
+当前展示工具会生成：
 
 - 不同语言和实现类型的 wall time 对比；
-- 相对加速比；
-- 不同数据规模下的性能变化；
+- 相对 `pure_python_loop` 的加速比；
+- 不同数据规模下的 wall time 变化趋势。
+
+后续还可以扩展：
+
 - pure Python、NumPy、Numba 对比；
 - Fortran、C++、Rust 原生实现对比；
 - `lbm_d2q9` 中 AoS/SoA 和 pull/push 对比。

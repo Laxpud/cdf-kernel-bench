@@ -107,6 +107,14 @@ C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，
 
 除非某个 benchmark 明确说明，否则初始化、编译、文件 I/O 和 Numba 首次 JIT 编译不应混入 kernel timing。
 
+生成一个或多个 CSV 后，可以用下面的命令生成 Markdown 表格和 SVG 图表：
+
+```bash
+.venv\Scripts\python.exe -m common.results_display --results-root results
+```
+
+展示工具只读取已有 CSV，默认写出 `results/summaries/latest.md`，并在 `results/<kernel_name>/plots/` 下生成 wall time、相对加速比和规模变化趋势图。
+
 ## 文档与报告
 
 技术文档位于 `docs/`。建议先看：

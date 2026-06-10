@@ -107,6 +107,14 @@ Default CSV output is grouped by kernel, for example `results/laplacian2d/benchm
 
 Initialization, compilation, file I/O, and the first Numba JIT compilation should not be mixed into kernel timing unless a benchmark explicitly says so.
 
+After one or more CSV files have been generated, create Markdown tables and SVG plots with:
+
+```bash
+.venv\Scripts\python.exe -m common.results_display --results-root results
+```
+
+The display tool reads existing CSV files, writes `results/summaries/latest.md`, and creates per-kernel wall time, relative speedup, and scale trend plots under `results/<kernel_name>/plots/`.
+
 ## Documents and Reports
 
 Technical documentation lives in `docs/`. Start with:

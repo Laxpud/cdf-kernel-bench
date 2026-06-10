@@ -20,6 +20,7 @@ dev = [
 
 [project.scripts]
 cfd-kernel-env = "common.environment:main"
+cfd-kernel-results = "common.results_display:main"
 
 [tool.setuptools.packages.find]
 include = ["benchmarks*", "common*", "kernels*"]
