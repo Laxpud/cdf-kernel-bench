@@ -38,7 +38,18 @@ The final toolchain will depend on which implementations are enabled. The planne
 - Rust stable toolchain with `cargo`;
 - VS Code or another editor that can open a normal project folder.
 
-Build scripts and exact commands will be added after the first benchmark skeleton is implemented.
+For the Python-side skeleton, create an environment and install the project in editable mode:
+
+```bash
+python -m venv .venv
+python -m pip install -e ".[dev]"
+```
+
+You can record the current benchmark environment with:
+
+```bash
+python -m common.environment --pretty
+```
 
 ## Get the Project
 
@@ -64,13 +75,22 @@ Start with:
 - `README.md` for the project overview;
 - `docs/README.cn.md` for the Chinese README;
 - `TODO.md` for current milestones and acceptance criteria;
-- the future `kernels/laplacian2d/` directory once the first benchmark is implemented.
+- `pyproject.toml` for the Python project configuration;
+- `benchmarks/` for future benchmark runners and timing entry points;
+- `common/` for shared validation, timing, result, and environment utilities;
+- `kernels/laplacian2d/` for the first benchmark skeleton.
 
 New contributors should not edit compiler flags, benchmark timing rules, or mathematical definitions casually. Those details should be changed only when the related documentation and validation rules are updated together.
 
 ## Running Benchmarks
 
-Benchmark commands are not available yet. The first runnable milestone will provide:
+Full benchmark commands are not available yet. The current skeleton provides environment recording:
+
+```bash
+python -m common.environment --pretty
+```
+
+The first runnable milestone will provide:
 
 - input generation;
 - a reference implementation;
@@ -82,7 +102,14 @@ Initialization, compilation, and file I/O should not be mixed into kernel timing
 
 ## Documents and Reports
 
-Technical documentation lives in `docs/`. If future scripts support PDF or Word export, the commands will be documented in `docs/README.cn.md`.
+Technical documentation lives in `docs/`. Start with:
+
+- `docs/project_structure.md` for directory responsibilities;
+- `docs/native_build.md` for C++, Fortran, and Rust build conventions;
+- `docs/environment.md` for environment metadata recording;
+- `docs/benchmark_design.md`, `docs/data_layout.md`, and `docs/results_notes.md` for benchmark rules.
+
+If future scripts support PDF or Word export, the commands will be documented in `docs/README.cn.md`.
 
 ## Contributing
 

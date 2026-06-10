@@ -38,7 +38,18 @@
 - 带有 `cargo` 的 Rust stable toolchain；
 - VS Code 或其他能够打开普通项目文件夹的编辑器。
 
-构建脚本和具体命令会在第一个 benchmark 骨架实现后补充。
+对于当前 Python 侧骨架，可以创建环境并以 editable 模式安装项目：
+
+```bash
+python -m venv .venv
+python -m pip install -e ".[dev]"
+```
+
+可以用下面的命令记录当前 benchmark 环境：
+
+```bash
+python -m common.environment --pretty
+```
 
 ## 获取项目
 
@@ -64,13 +75,22 @@ cd cfd-kernel-bench
 - `README.md`：项目概览；
 - `docs/README.cn.md`：中文 README；
 - `TODO.md`：当前里程碑和验收标准；
-- 未来的 `kernels/laplacian2d/` 目录：第一个 benchmark 实现完成后的主要入口。
+- `pyproject.toml`：Python 项目配置；
+- `benchmarks/`：后续 benchmark runner 和计时入口；
+- `common/`：共享验证、计时、结果记录和环境记录工具；
+- `kernels/laplacian2d/`：第一个 benchmark 骨架。
 
 新贡献者不应随意修改编译选项、benchmark 计时规则或数学定义。这些细节只有在相关文档和验证规则同步更新时才应改动。
 
 ## 运行 Benchmark
 
-当前还没有可用的 benchmark 命令。第一个可运行里程碑会提供：
+当前还没有完整 benchmark 命令。现有骨架已提供环境记录入口：
+
+```bash
+python -m common.environment --pretty
+```
+
+第一个可运行里程碑会提供：
 
 - 输入生成；
 - reference implementation；
@@ -82,7 +102,14 @@ cd cfd-kernel-bench
 
 ## 文档与报告
 
-技术文档位于 `docs/`。如果后续脚本支持 PDF 或 Word 导出，相关命令会记录在 `docs/README.cn.md` 中。
+技术文档位于 `docs/`。建议先看：
+
+- `docs/project_structure.md`：目录职责；
+- `docs/native_build.md`：C++、Fortran 和 Rust 构建约定；
+- `docs/environment.md`：环境元数据记录；
+- `docs/benchmark_design.md`、`docs/data_layout.md` 和 `docs/results_notes.md`：benchmark 规则。
+
+如果后续脚本支持 PDF 或 Word 导出，相关命令会记录在 `docs/README.cn.md` 中。
 
 ## 参与贡献
 

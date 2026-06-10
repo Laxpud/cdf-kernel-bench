@@ -1,0 +1,36 @@
+# 环境记录
+
+benchmark 结果必须和运行环境一起保存，否则不同机器、编译器或依赖版本之间的结果很难解释。
+
+## 命令入口
+
+当前项目提供标准库实现的环境采集入口：
+
+```bash
+python -m common.environment --pretty
+```
+
+安装项目后也可以使用：
+
+```bash
+cfd-kernel-env --pretty
+```
+
+该命令输出 JSON，适合作为 benchmark CSV 的补充元数据，或写入单独的环境记录文件。
+
+## 当前字段
+
+`common.environment` 当前记录：
+
+- `system`：操作系统、发行版本和平台字符串；
+- `cpu`：CPU 架构、处理器标识和逻辑核心数；
+- `python`：Python 实现、版本和解释器路径；
+- `python_dependencies`：`numpy` 和 `numba` 版本，缺失时记录为 `null`；
+- `native_toolchains`：`gfortran`、`g++`、`clang++`、`cl`、`rustc` 和 `cargo` 的路径与版本信息。
+
+## 使用规则
+
+- 每次正式 benchmark 前都应采集一次环境元数据。
+- 若某个编译器命令不可见，应保留 `path=null`，不要手工删除字段。
+- 若结果使用了额外环境变量，例如 `RUSTFLAGS` 或线程数限制，应在对应 benchmark 结果中另外记录。
+- 环境记录只能说明测试上下文，不能替代数值验证。
