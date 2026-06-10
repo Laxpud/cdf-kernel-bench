@@ -37,7 +37,24 @@ kernel timing 默认只包含核心计算循环。除非某个 benchmark 明确�
 
 用于测试二维 stencil 访问、内存带宽、循环结构和 Python 向量化差异。
 
-第一版建议采用固定边界或周期边界中的一种，并在文档中明确循环范围。它是项目模板，应最先完成完整验证和计时闭环。
+第一版已固定为二维 5 点 Laplacian：
+
+```text
+out[j, i] = in[j, i - 1] + in[j, i + 1]
+          + in[j - 1, i] + in[j + 1, i]
+          - 4.0 * in[j, i]
+```
+
+循环范围只覆盖内部点，边界输出固定为 `0.0`。默认规模为 `nx=512`、`ny=512`、`num_steps=20`，精度为 `float64`，数据布局记录为 `row_major_2d_shape_ny_nx`。
+
+当前统一入口为：
+
+```bash
+.venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+```
+
+默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。C++、Fortran 和 Rust 原生实现需要先按 `docs/native_build.md` 构建，再通过 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe` 显式传入 runner。
 
 ### `scalar_advection2d`
 

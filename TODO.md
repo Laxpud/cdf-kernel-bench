@@ -20,17 +20,17 @@
 
 ## `laplacian2d` 最小闭环
 
-- [ ] 定义 `laplacian2d` 的数学形式、边界条件、输入规模和误差阈值。
+- [x] 定义 `laplacian2d` 的数学形式、边界条件、输入规模和误差阈值。
   - 验收标准：对应 README 或技术文档中可以清楚复现实验定义。
-- [ ] 实现 Python reference version。
+- [x] 实现 Python reference version。
   - 验收标准：生成确定性输入，输出可作为其他语言版本的验证基准。
-- [ ] 实现 pure Python loop、NumPy 和 Numba 三类 Python 版本。
+- [x] 实现 pure Python loop、NumPy 和 Numba 三类 Python 版本。
   - 验收标准：三类实现均通过同一套验证脚本，并在结果中明确标记 implementation type。
-- [ ] 实现 Fortran、C++ 和 Rust 版本。
+- [x] 实现 Fortran、C++ 和 Rust 版本。
   - 验收标准：所有原生实现使用相同离散格式、精度、边界条件和迭代次数。
-- [ ] 建立统一验证脚本。
+- [x] 建立统一验证脚本。
   - 验收标准：至少输出 `max_abs_error`、`relative_l2_error` 和 `checksum`。
-- [ ] 建立统一 benchmark runner。
+- [x] 建立统一 benchmark runner。
   - 验收标准：能够重复运行各实现，排除初始化、编译和文件 I/O，输出 CSV。
 
 ## 后续 benchmark

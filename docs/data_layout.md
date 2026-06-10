@@ -50,6 +50,14 @@ macroscopic_variable_layout
 
 ## 实现建议
 
-第一阶段不要同时比较太多布局。`laplacian2d` 只需要先固定一种清晰布局，保证验证和 runner 稳定。
+第一阶段不要同时比较太多布局。`laplacian2d` 已固定为 `row_major_2d_shape_ny_nx`：
+
+```text
+logical shape: (ny, nx)
+flat index:    index = j * nx + i
+loop range:    1 <= j < ny - 1, 1 <= i < nx - 1
+```
+
+Python 使用 C-contiguous NumPy 数组表达该布局。C++、Fortran 和 Rust 都用一维数组手动使用同一 flat index；Fortran 实现不使用列主序二维数组，以免改变访问语义。
 
 进入 `lbm_d2q9` 后，再有计划地比较 SoA/AoS 和 pull/push。每次只新增一个对比维度，避免性能结果难以解释。

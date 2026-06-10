@@ -85,21 +85,23 @@ cd cfd-kernel-bench
 
 ## 运行 Benchmark
 
-当前还没有完整 benchmark 命令。现有骨架已提供环境记录入口：
+可以用下面的命令记录当前 benchmark 环境：
 
 ```bash
 .venv\Scripts\python.exe -m common.environment --pretty
 ```
 
-第一个可运行里程碑会提供：
+第一个可运行里程碑 `laplacian2d` 已提供确定性输入生成、数值验证、重复计时和 CSV 输出：
 
-- 输入生成；
-- reference implementation；
-- 数值验证；
-- 重复计时；
-- CSV 结果输出。
+```bash
+.venv\Scripts\python.exe -m benchmarks.laplacian2d validate --nx 64 --ny 48 --steps 3
+.venv\Scripts\python.exe -m benchmarks.laplacian2d bench --nx 512 --ny 512 --steps 20 --runs 5 --output results/laplacian2d.csv
+```
 
-除非某个 benchmark 明确说明，否则初始化、编译和文件 I/O 不应混入 kernel timing。
+默认 runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
+C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
+
+除非某个 benchmark 明确说明，否则初始化、编译、文件 I/O 和 Numba 首次 JIT 编译不应混入 kernel timing。
 
 ## 文档与报告
 

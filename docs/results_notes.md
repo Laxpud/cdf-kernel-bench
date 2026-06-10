@@ -44,6 +44,37 @@ validation_error
 
 第一阶段只需要 CSV。绘图和 Markdown 汇总可以等结果字段稳定后再添加。
 
+当前 `laplacian2d` runner 写出的 CSV 字段为：
+
+```text
+kernel_name
+language
+implementation
+compiler_or_runtime
+compiler_flags
+precision
+data_layout
+array_size
+num_steps
+max_abs_error
+relative_l2_error
+checksum
+runs
+wall_time_seconds
+time_per_step_seconds
+throughput_mcells_per_second
+validation_passed
+```
+
+`laplacian2d` 的 throughput 使用每秒百万内部网格点更新数：
+
+```text
+throughput_mcells_per_second =
+    (nx - 2) * (ny - 2) * num_steps / wall_time_seconds / 1e6
+```
+
+验证失败时，runner 会保留误差与 checksum 字段，但不写入正式 `wall_time_seconds`、`time_per_step_seconds` 和 `throughput_mcells_per_second`。
+
 ## 图表建议
 
 后续可以生成：

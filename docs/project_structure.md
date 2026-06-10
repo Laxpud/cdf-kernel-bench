@@ -17,11 +17,13 @@
 
 runner 的职责是组织输入、调用实现、执行验证、重复计时并写出结果。它不应保存某个语言专属 kernel，也不应把输入生成、文件 I/O、编译或首次 JIT 编译混入 kernel timing。
 
+当前已有 `benchmarks.laplacian2d`，提供 `validate` 和 `bench` 两个子命令。
+
 ## `common/`
 
 `common/` 保存跨 benchmark 复用的工具，例如环境记录、误差计算、计时辅助和结果 schema。
 
-当前已提供 `common.environment`，可输出 CPU、操作系统、Python、Python 依赖和原生工具链版本。后续新增工具应保持与具体 kernel 解耦。
+当前已提供 `common.environment`，可输出 CPU、操作系统、Python、Python 依赖和原生工具链版本。`common.validation` 提供 `max_abs_error`、`relative_l2_error` 和 `checksum` 的通用计算。后续新增工具应保持与具体 kernel 解耦。
 
 ## `kernels/`
 

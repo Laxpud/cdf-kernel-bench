@@ -96,6 +96,25 @@ wall_time
 
 不要只记录“C++”或“Rust”这样的语言名称；必须能看出具体编译器、版本和优化选项。
 
+## `laplacian2d` 原生 CLI 约定
+
+第一阶段 C++、Fortran 和 Rust 实现都支持相同的命令行形态：
+
+```text
+--mode compute --nx N --ny M --steps S --output path
+--mode bench --nx N --ny M --steps S --warmups W --runs R
+```
+
+`compute` 模式用于验证，输出文本矩阵。第一行是：
+
+```text
+ny nx
+```
+
+后续按 row-major flat 顺序逐行写出 `float64` 数值。Python runner 读取该文件并与 Python reference 比较。
+
+`bench` 模式由原生程序内部计时，只输出 `key=value` 行。Python runner 解析这些 timing 字段，并用单独的 `compute` 模式结果完成验证。这样可以避免把 Python 进程启动、文件 I/O 或结果解析混入原生 kernel timing。
+
 ## 本机环境检查记录
 
 2026-06-10 在当前 Windows 机器的 Codex shell 中检查：
