@@ -88,3 +88,22 @@ periodic neighbor:          source = (j - cy[q], i - cx[q]) with wrapping
 ```
 
 这个布局相当于 SoA：每个 D2Q9 方向是一张连续的二维场。后续若比较 AoS 或 push streaming，应新增独立 implementation 或配置，并保持验证 reference 不变。每次只新增一个对比维度，避免性能结果难以解释。
+
+`fwh_surface_integral` 第一版固定为 `row_major_surface_time_history_faces_by_time_observers_by_time_output`。
+CSV 中的 `array_size` 记录 observer-face 尺寸：
+
+```text
+centers:        (num_faces, 3)
+normals:        (num_faces, 3)
+areas:          (num_faces,)
+signal_history: (num_faces, num_source_times)
+observers:      (num_observers, 3)
+output:         (num_observers, num_time_samples)
+array_size:     num_observers x num_faces
+num_steps:      num_time_samples * repeated_full_integrations
+```
+
+`signal_history[f, :]` 连续存放单个 surface face 的合成源项时间历程，方便显式
+循环在固定 face 上做 retarded-time 线性插值。输出按 observer-major 存放，
+即同一个 observer 的整段观测信号连续。NumPy 实现只在 face 方向向量化，仍保留
+observer/time 外层循环，便于和 pure Python、Numba 的三重循环定义对应。

@@ -14,7 +14,7 @@ The goal is to compare performance, implementation complexity, and maintainabili
 - `lbm_d2q9`: D2Q9 BGK LBM collision-streaming kernel for regular-grid update performance.
 - `fwh_surface_integral`: simplified retarded-time surface integral for aeroacoustic post-processing.
 
-The current workflow includes `laplacian2d`, `scalar_advection2d`, and `lbm_d2q9`.
+The current workflow includes `laplacian2d`, `scalar_advection2d`, `lbm_d2q9`, and `fwh_surface_integral`.
 
 ## What This Project Is For
 
@@ -81,7 +81,8 @@ Start with:
 - `common/` for shared validation, timing, result, and environment utilities;
 - `kernels/laplacian2d/` for the first complete benchmark;
 - `kernels/scalar_advection2d/` for the scalar advection residual benchmark.
-- `kernels/lbm_d2q9/` for the D2Q9 LBM collision-streaming benchmark.
+- `kernels/lbm_d2q9/` for the D2Q9 LBM collision-streaming benchmark;
+- `kernels/fwh_surface_integral/` for the simplified retarded-time surface integral benchmark.
 
 New contributors should not edit compiler flags, benchmark timing rules, or mathematical definitions casually. Those details should be changed only when the related documentation and validation rules are updated together.
 
@@ -102,11 +103,13 @@ The runnable milestones provide deterministic input generation, validation, repe
 .venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 .venv\Scripts\python.exe -m benchmarks.lbm_d2q9 validate --nx 32 --ny 24 --steps 3
 .venv\Scripts\python.exe -m benchmarks.lbm_d2q9 bench --nx 128 --ny 128 --steps 20 --runs 5
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral validate --faces 32 --observers 3 --times 16 --steps 1
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral bench --faces 512 --observers 8 --times 128 --steps 3 --runs 5
 ```
 
 By default, each runner validates and times `pure_python_loop`, `numpy_vectorized`, and `numba_jit`.
 Native C++, Fortran, and Rust executables are enabled only when their paths are passed explicitly, for example with `--cpp-exe`, `--fortran-exe`, or `--rust-exe`.
-Default CSV output is grouped by kernel, for example `results/laplacian2d/benchmarks/latest.csv`, `results/scalar_advection2d/benchmarks/latest.csv`, or `results/lbm_d2q9/benchmarks/latest.csv`; use `--output` only when you want to keep a named run.
+Default CSV output is grouped by kernel, for example `results/laplacian2d/benchmarks/latest.csv`, `results/scalar_advection2d/benchmarks/latest.csv`, `results/lbm_d2q9/benchmarks/latest.csv`, or `results/fwh_surface_integral/benchmarks/latest.csv`; use `--output` only when you want to keep a named run.
 
 Initialization, compilation, file I/O, and the first Numba JIT compilation should not be mixed into kernel timing unless a benchmark explicitly says so.
 
@@ -126,6 +129,7 @@ Technical documentation lives in `docs/`. Start with:
 - `docs/native_build.md` for C++, Fortran, and Rust build conventions;
 - `docs/environment.md` for environment metadata recording;
 - `kernels/lbm_d2q9/README.md` for the D2Q9 LBM definition and MLUPS field;
+- `kernels/fwh_surface_integral/README.md` for the simplified retarded-time surface integral definition;
 - `docs/scalar_advection2d_test_explanation.md` for the scalar advection residual definition;
 - `docs/benchmark_design.md`, `docs/data_layout.md`, and `docs/results_notes.md` for benchmark rules.
 

@@ -132,6 +132,32 @@ next[q, j, i] = post[q, (j - cy[q]) periodic, (i - cx[q]) periodic]
 
 第一版应使用合成数据，避免真实 FW-H 输入格式、复杂几何和完整 Farassat 1A 公式带来的范围膨胀。
 
+当前已固定第一版为简化 retarded-time surface integral。输入包含合成 surface face
+中心、法向、面积、face-major 源项时间历程、observer 坐标和 observer 时间序列。
+对每个 observer 和观测时间样本，遍历所有 surface faces：
+
+```text
+r = |observer - center[f]|
+retarded_time = t_obs - r / c0
+source_value = linear_interpolate(source_history[f], retarded_time)
+p += area[f] * dot(normal[f], observer - center[f]) / r
+   * source_value / (4*pi*r)
+```
+
+其中 `c0 = 340.0`，源项历史范围外的插值结果为 `0.0`。`--steps` 表示重复整段
+观测信号积分的次数，用于扩大计时工作量，不表示声学时间推进。
+
+当前统一入口为：
+
+```bash
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral validate --faces 32 --observers 3 --times 16 --steps 1
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral bench --faces 512 --observers 8 --times 128 --steps 3 --runs 5
+```
+
+默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。CSV 中的
+`throughput_mcells_per_second` 对本 kernel 表示每秒百万 face-observer-time
+contributions。
+
 ## Python 实现分类
 
 Python 结果必须明确标记实现类型：

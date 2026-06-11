@@ -14,7 +14,7 @@
 - `lbm_d2q9`：D2Q9 BGK LBM collision-streaming kernel，用于测试规则网格更新性能。
 - `fwh_surface_integral`：简化 retarded-time surface integral，用于测试气动声学后处理计算。
 
-当前工作流包含 `laplacian2d`、`scalar_advection2d` 和 `lbm_d2q9`。
+当前工作流包含 `laplacian2d`、`scalar_advection2d`、`lbm_d2q9` 和 `fwh_surface_integral`。
 
 ## 这个项目适合做什么
 
@@ -81,7 +81,8 @@ cd cfd-kernel-bench
 - `common/`：共享验证、计时、结果记录和环境记录工具；
 - `kernels/laplacian2d/`：第一个完整 benchmark；
 - `kernels/scalar_advection2d/`：标量对流 residual benchmark；
-- `kernels/lbm_d2q9/`：D2Q9 LBM collision-streaming benchmark。
+- `kernels/lbm_d2q9/`：D2Q9 LBM collision-streaming benchmark；
+- `kernels/fwh_surface_integral/`：简化 retarded-time surface integral benchmark。
 
 新贡献者不应随意修改编译选项、benchmark 计时规则或数学定义。这些细节只有在相关文档和验证规则同步更新时才应改动。
 
@@ -102,11 +103,13 @@ cd cfd-kernel-bench
 .venv\Scripts\python.exe -m benchmarks.scalar_advection2d bench --nx 512 --ny 512 --steps 20 --runs 5
 .venv\Scripts\python.exe -m benchmarks.lbm_d2q9 validate --nx 32 --ny 24 --steps 3
 .venv\Scripts\python.exe -m benchmarks.lbm_d2q9 bench --nx 128 --ny 128 --steps 20 --runs 5
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral validate --faces 32 --observers 3 --times 16 --steps 1
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral bench --faces 512 --observers 8 --times 128 --steps 3 --runs 5
 ```
 
 默认 runner 会验证并计时 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
 C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，例如 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe`。
-默认 CSV 输出按 kernel 分组，例如 `results/laplacian2d/benchmarks/latest.csv`、`results/scalar_advection2d/benchmarks/latest.csv` 或 `results/lbm_d2q9/benchmarks/latest.csv`；只有需要长期保留某次具名运行时，才需要显式传入 `--output`。
+默认 CSV 输出按 kernel 分组，例如 `results/laplacian2d/benchmarks/latest.csv`、`results/scalar_advection2d/benchmarks/latest.csv`、`results/lbm_d2q9/benchmarks/latest.csv` 或 `results/fwh_surface_integral/benchmarks/latest.csv`；只有需要长期保留某次具名运行时，才需要显式传入 `--output`。
 
 除非某个 benchmark 明确说明，否则初始化、编译、文件 I/O 和 Numba 首次 JIT 编译不应混入 kernel timing。
 
@@ -126,6 +129,7 @@ C++、Fortran 和 Rust 原生可执行文件只在显式传入路径时启用，
 - `docs/native_build.md`：C++、Fortran 和 Rust 构建约定；
 - `docs/environment.md`：环境元数据记录；
 - `kernels/lbm_d2q9/README.md`：D2Q9 LBM 定义和 MLUPS 字段说明；
+- `kernels/fwh_surface_integral/README.md`：简化 retarded-time surface integral 定义；
 - `docs/laplacian2d_test_explanation.md`：`laplacian2d` 测试意义、数学形式和结果指标说明；
 - `docs/scalar_advection2d_test_explanation.md`：`scalar_advection2d` residual 定义和测试说明；
 - `docs/benchmark_design.md`、`docs/data_layout.md` 和 `docs/results_notes.md`：benchmark 规则。
