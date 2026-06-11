@@ -13,8 +13,8 @@ SoA 表示 structure of arrays，通常把同一物理量或同一方向的数�
 在 LBM 中可以用下面两种布局表示 D2Q9 分布函数：
 
 ```text
-SoA: f[q, i, j]
-AoS: f[i, j, q]
+SoA: f[q, j, i]
+AoS: f[j, i, q]
 ```
 
 两种布局都可能有合理使用场景，但必须在 benchmark 配置和结果中明确记录。
@@ -78,4 +78,13 @@ top ghost row       <- bottom interior row
 bottom ghost row    <- top interior row
 ```
 
-进入 `lbm_d2q9` 后，再有计划地比较 SoA/AoS 和 pull/push。每次只新增一个对比维度，避免性能结果难以解释。
+`lbm_d2q9` 第一版固定为 `q_major_3d_shape_9_ny_nx_periodic_pull_streaming`。CSV 中的 `array_size` 只记录 lattice node 尺寸：
+
+```text
+logical distribution shape: (9, ny, nx)
+flat index if native:       index = q * ny * nx + j * nx + i
+streaming scheme:           pull
+periodic neighbor:          source = (j - cy[q], i - cx[q]) with wrapping
+```
+
+这个布局相当于 SoA：每个 D2Q9 方向是一张连续的二维场。后续若比较 AoS 或 push streaming，应新增独立 implementation 或配置，并保持验证 reference 不变。每次只新增一个对比维度，避免性能结果难以解释。

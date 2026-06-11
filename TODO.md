@@ -43,8 +43,9 @@
 - [x] 为 `scalar_advection2d` 追加 C++、Fortran 和 Rust 原生实现。
   - 验收标准：所有原生实现使用相同 residual、周期 ghost cells、精度、布局和 `--mode compute` / `--mode bench` CLI 协议。
   - 已完成：新增 C++、Fortran、Rust 源码和 README，并接入统一 Python runner 的显式原生执行参数。
-- [ ] 实现 `lbm_d2q9`。
+- [x] 实现 `lbm_d2q9`。
   - 验收标准：至少包含 D2Q9、BGK collision、periodic boundary、pull 或 push streaming，并记录 MLUPS。
+  - 已完成：固定 q-major `(9, ny, nx)` 布局、D2Q9 BGK collision、periodic pull streaming、确定性输入、Python reference、pure Python loop、NumPy、Numba、C++、Fortran、Rust、统一验证、benchmark runner、测试、文档和 all-language 结果 CSV。
 - [ ] 实现 `fwh_surface_integral`。
   - 验收标准：使用合成时间历程数据，覆盖 retarded time、线性插值和表面积分三重循环。
 

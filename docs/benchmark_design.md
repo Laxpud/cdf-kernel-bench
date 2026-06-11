@@ -98,6 +98,34 @@ residual[j, i] = -(
 
 不应在第一版加入复杂边界条件、湍流模型、多相流或工程算例。pull/push streaming 与 SoA/AoS 布局可以作为后续对比维度逐步加入。
 
+当前已固定第一版为 q-major D2Q9 分布函数数组，shape 为 `(9, ny, nx)`。每个 step 先由 9 个方向的分布函数计算 `rho`、`ux` 和 `uy`，再执行 BGK collision：
+
+```text
+post[q] = f[q] - omega * (f[q] - feq[q])
+```
+
+其中：
+
+```text
+omega = 1.1
+feq[q] = w[q] * rho * (1 + 3*cq·u + 4.5*(cq·u)^2 - 1.5*|u|^2)
+```
+
+streaming 使用 periodic pull 形式：
+
+```text
+next[q, j, i] = post[q, (j - cy[q]) periodic, (i - cx[q]) periodic]
+```
+
+当前统一入口为：
+
+```bash
+.venv\Scripts\python.exe -m benchmarks.lbm_d2q9 validate --nx 32 --ny 24 --steps 3
+.venv\Scripts\python.exe -m benchmarks.lbm_d2q9 bench --nx 128 --ny 128 --steps 20 --runs 5
+```
+
+默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。C++、Fortran 和 Rust 原生实现需要先按 `docs/native_build.md` 构建，再通过 `--cpp-exe`、`--fortran-exe` 或 `--rust-exe` 显式传入 runner。CSV 中的 `throughput_mcells_per_second` 对本 kernel 表示 MLUPS，即每秒百万 lattice node updates。
+
 ### `fwh_surface_integral`
 
 用于测试气动声学后处理中的三重循环、retarded time 查找、线性插值和表面积分。

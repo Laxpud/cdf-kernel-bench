@@ -21,6 +21,7 @@ build/native/<kernel_name>/<language>/
 ```bash
 g++ -O3 -DNDEBUG -std=c++20 -o build/native/laplacian2d/cpp/laplacian2d kernels/laplacian2d/cpp/laplacian2d.cpp
 g++ -O3 -DNDEBUG -std=c++20 -o build/native/scalar_advection2d/cpp/scalar_advection2d kernels/scalar_advection2d/cpp/scalar_advection2d.cpp
+g++ -O3 -DNDEBUG -std=c++20 -o build/native/lbm_d2q9/cpp/lbm_d2q9 kernels/lbm_d2q9/cpp/lbm_d2q9.cpp
 ```
 
 也可以使用 `clang++`。如果使用 `-march=native`、链接外部库或启用平台相关选项，必须在结果中记录完整 `compiler_flags`。
@@ -31,6 +32,7 @@ Windows 上可以使用 MSVC `cl`：
 call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\Build\vcvars64.bat"
 cl /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\native\laplacian2d\cpp\laplacian2d.exe /Fo:build\native\laplacian2d\cpp\laplacian2d.obj
 cl /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\scalar_advection2d\cpp\scalar_advection2d.cpp /Fe:build\native\scalar_advection2d\cpp\scalar_advection2d.exe /Fo:build\native\scalar_advection2d\cpp\scalar_advection2d.obj
+cl /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\lbm_d2q9\cpp\lbm_d2q9.cpp /Fe:build\native\lbm_d2q9\cpp\lbm_d2q9.exe /Fo:build\native\lbm_d2q9\cpp\lbm_d2q9.obj
 ```
 
 若使用 Intel oneAPI C++ `icx`，需要同时具备 MSVC linker 环境和 oneAPI 运行时库路径。推荐先初始化 MSVC，再初始化 oneAPI：
@@ -40,6 +42,7 @@ call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\
 call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64
 icx /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\laplacian2d\cpp\laplacian2d.cpp /Fe:build\native\laplacian2d\cpp\laplacian2d.exe /Fo:build\native\laplacian2d\cpp\laplacian2d.obj
 icx /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\scalar_advection2d\cpp\scalar_advection2d.cpp /Fe:build\native\scalar_advection2d\cpp\scalar_advection2d.exe /Fo:build\native\scalar_advection2d\cpp\scalar_advection2d.obj
+icx /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\lbm_d2q9\cpp\lbm_d2q9.cpp /Fe:build\native\lbm_d2q9\cpp\lbm_d2q9.exe /Fo:build\native\lbm_d2q9\cpp\lbm_d2q9.obj
 ```
 
 ## Fortran
@@ -51,6 +54,7 @@ icx /nologo /utf-8 /std:c++20 /EHsc /O2 /DNDEBUG kernels\scalar_advection2d\cpp\
 ```bash
 gfortran -O3 -o build/native/laplacian2d/fortran/laplacian2d kernels/laplacian2d/fortran/laplacian2d.f90
 gfortran -O3 -o build/native/scalar_advection2d/fortran/scalar_advection2d kernels/scalar_advection2d/fortran/scalar_advection2d.f90
+gfortran -O3 -o build/native/lbm_d2q9/fortran/lbm_d2q9 kernels/lbm_d2q9/fortran/lbm_d2q9.f90
 ```
 
 Windows + Intel oneAPI 推荐在 oneAPI 专用终端中构建，或先初始化环境：
@@ -60,6 +64,7 @@ call "C:\Program Files (x86)\Microsoft Visual Studio\18\BuildTools\VC\Auxiliary\
 call "C:\Program Files (x86)\Intel\oneAPI\setvars.bat" intel64
 ifx /O2 /nologo kernels\laplacian2d\fortran\laplacian2d.f90 /exe:build\native\laplacian2d\fortran\laplacian2d.exe
 ifx /O2 /nologo kernels\scalar_advection2d\fortran\scalar_advection2d.f90 /exe:build\native\scalar_advection2d\fortran\scalar_advection2d.exe
+ifx /O2 /nologo kernels\lbm_d2q9\fortran\lbm_d2q9.f90 /exe:build\native\lbm_d2q9\fortran\lbm_d2q9.exe
 ```
 
 使用 `ifx` 时必须确认同一个终端里能找到 Microsoft linker `link.exe` 和 Intel Fortran 运行时库。`ifx --version` 能输出版本只说明编译器前端可见，不等于可以完成可执行文件链接。若只运行 `ifx /c file.f90` 成功但链接失败，应先修复 Visual Studio Build Tools 或 oneAPI 专用终端环境，再记录正式 benchmark。
@@ -73,6 +78,7 @@ ifx /O2 /nologo kernels\scalar_advection2d\fortran\scalar_advection2d.f90 /exe:b
 ```bash
 cargo build --release --manifest-path kernels/laplacian2d/rust/Cargo.toml --target-dir build/native/laplacian2d/rust
 cargo build --release --manifest-path kernels/scalar_advection2d/rust/Cargo.toml --target-dir build/native/scalar_advection2d/rust
+cargo build --release --manifest-path kernels/lbm_d2q9/rust/Cargo.toml --target-dir build/native/lbm_d2q9/rust
 ```
 
 构建后的可执行文件位于：
@@ -80,6 +86,7 @@ cargo build --release --manifest-path kernels/scalar_advection2d/rust/Cargo.toml
 ```text
 build/native/laplacian2d/rust/release/laplacian2d.exe
 build/native/scalar_advection2d/rust/release/scalar_advection2d.exe
+build/native/lbm_d2q9/rust/release/lbm_d2q9.exe
 ```
 
 Linux 或 macOS 上通常没有 `.exe` 后缀。不要直接使用 Cargo 默认的 `kernels/laplacian2d/rust/target/` 作为正式 benchmark 产物目录；该默认目录只适合临时开发检查。
@@ -91,6 +98,7 @@ Windows 上如果 `cargo` 不在当前 PATH，但已安装到用户目录，可�
 ```bat
 "C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\laplacian2d\rust\Cargo.toml --target-dir build\native\laplacian2d\rust
 "C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\scalar_advection2d\rust\Cargo.toml --target-dir build\native\scalar_advection2d\rust
+"C:\Users\YangFan\.cargo\bin\cargo.exe" build --release --manifest-path kernels\lbm_d2q9\rust\Cargo.toml --target-dir build\native\lbm_d2q9\rust
 ```
 
 ## 可复现要求
@@ -114,20 +122,28 @@ wall_time
 
 ## 原生 CLI 约定
 
-`laplacian2d` 和 `scalar_advection2d` 的 C++、Fortran 和 Rust 实现都支持相同的命令行形态：
+`laplacian2d`、`scalar_advection2d` 和 `lbm_d2q9` 的 C++、Fortran 和 Rust 实现都支持相同的命令行形态：
 
 ```text
 --mode compute --nx N --ny M --steps S --output path
 --mode bench --nx N --ny M --steps S --warmups W --runs R
 ```
 
-`compute` 模式用于验证，输出文本矩阵。第一行是：
+`compute` 模式用于验证，输出文本矩阵或分布函数。`laplacian2d` 和 `scalar_advection2d` 的第一行是：
 
 ```text
 ny nx
 ```
 
 后续按 row-major flat 顺序逐行写出 `float64` 数值。Python runner 读取该文件并与 Python reference 比较。
+
+`lbm_d2q9` 输出完整 D2Q9 分布函数，第一行是：
+
+```text
+9 ny nx
+```
+
+后续按 q-major flat 顺序逐行写出 `float64` 数值。Python runner 读取该文件并 reshape 成 `(9, ny, nx)` 后与 Python reference 比较。
 
 `bench` 模式由原生程序内部计时，只输出 `key=value` 行。Python runner 解析这些 timing 字段，并用单独的 `compute` 模式结果完成验证。这样可以避免把 Python 进程启动、文件 I/O 或结果解析混入原生 kernel timing。
 
