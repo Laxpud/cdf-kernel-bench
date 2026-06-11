@@ -154,7 +154,9 @@ p += area[f] * dot(normal[f], observer - center[f]) / r
 .venv\Scripts\python.exe -m benchmarks.fwh_surface_integral bench --faces 512 --observers 8 --times 128 --steps 3 --runs 5
 ```
 
-默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。CSV 中的
+默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。C++、
+Fortran 和 Rust 原生实现需要先按 `docs/native_build.md` 构建，再通过
+`--cpp-exe`、`--fortran-exe` 或 `--rust-exe` 显式传入 runner。CSV 中的
 `throughput_mcells_per_second` 对本 kernel 表示每秒百万 face-observer-time
 contributions。
 

@@ -217,5 +217,66 @@ class FwhSurfaceIntegralCommandTests(unittest.TestCase):
             self.assertNotEqual(row["throughput_mcells_per_second"], "")
 
 
+class FwhSurfaceIntegralNativeProtocolTests(unittest.TestCase):
+    """覆盖 Python runner 与原生可执行文件之间的文本协议。"""
+
+    def test_native_implementations_are_explicitly_selected(self) -> None:
+        """原生实现只应在 CLI 显式传入 exe 路径时启用。"""
+
+        parser = runner.build_parser()
+        args = parser.parse_args(
+            [
+                "validate",
+                "--cpp-exe",
+                "build/native/fwh_surface_integral/cpp/fwh_surface_integral.exe",
+                "--fortran-exe",
+                "build/native/fwh_surface_integral/fortran/fwh_surface_integral.exe",
+                "--rust-exe",
+                "build/native/fwh_surface_integral/rust/release/fwh_surface_integral.exe",
+            ],
+        )
+
+        native = runner.native_implementations_from_args(args)
+
+        self.assertEqual(
+            [item.implementation for item in native],
+            ["cpp_native", "fortran_native", "rust_native"],
+        )
+
+    def test_load_native_field_reads_observer_time_matrix(self) -> None:
+        """native compute 输出应按 row-major 顺序 reshape 成 `(observers, times)`。"""
+
+        with tempfile.TemporaryDirectory() as directory:
+            output_path = Path(directory) / "native.txt"
+            output_path.write_text(
+                "2 3\n"
+                "1.0\n"
+                "2.0\n"
+                "3.0\n"
+                "4.0\n"
+                "5.0\n"
+                "6.0\n",
+                encoding="utf-8",
+            )
+
+            field = runner.load_native_field(output_path)
+
+        expected = np.array([[1.0, 2.0, 3.0], [4.0, 5.0, 6.0]], dtype=np.float64)
+        np.testing.assert_array_equal(field, expected)
+
+    def test_parse_key_value_output_ignores_extra_lines(self) -> None:
+        """native bench 输出允许包含少量非 key=value 提示行。"""
+
+        parsed = runner.parse_key_value_output(
+            "note: warm cache\n"
+            "wall_time_seconds=1.25e-3\n"
+            "time_per_step_seconds=1.25e-4\n"
+            "throughput_mcells_per_second=10.0\n",
+        )
+
+        self.assertEqual(parsed["wall_time_seconds"], "1.25e-3")
+        self.assertEqual(parsed["throughput_mcells_per_second"], "10.0")
+
+
 if __name__ == "__main__":
     unittest.main()

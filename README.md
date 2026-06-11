@@ -80,7 +80,7 @@ Start with:
 - `benchmarks/` for future benchmark runners and timing entry points;
 - `common/` for shared validation, timing, result, and environment utilities;
 - `kernels/laplacian2d/` for the first complete benchmark;
-- `kernels/scalar_advection2d/` for the scalar advection residual benchmark.
+- `kernels/scalar_advection2d/` for the scalar advection residual benchmark;
 - `kernels/lbm_d2q9/` for the D2Q9 LBM collision-streaming benchmark;
 - `kernels/fwh_surface_integral/` for the simplified retarded-time surface integral benchmark.
 

@@ -58,5 +58,20 @@ contributions。
 ```
 
 默认 Python 实现包括 `pure_python_loop`、`numpy_vectorized` 和 `numba_jit`。
+C++、Fortran 和 Rust 原生实现需要先按 `docs/native_build.md` 构建，再显式传入：
+
+```bash
+.venv\Scripts\python.exe -m benchmarks.fwh_surface_integral validate --faces 32 --observers 3 --times 16 --steps 1 --cpp-exe build\native\fwh_surface_integral\cpp\fwh_surface_integral.exe --fortran-exe build\native\fwh_surface_integral\fortran\fwh_surface_integral.exe --rust-exe build\native\fwh_surface_integral\rust\release\fwh_surface_integral.exe
+```
+
+原生可执行文件提供 `--mode compute` 和 `--mode bench`。`compute` 模式输出
+observer-major 文本矩阵，第一行为：
+
+```text
+num_observers num_time_samples
+```
+
+后续逐行写出 `float64` 输出值，Python runner 读取后 reshape 成
+`(num_observers, num_time_samples)` 并与 Python reference 比较。
 默认结果写入 `results/fwh_surface_integral/benchmarks/latest.csv`，图表可通过
 `common.results_display` 统一生成。

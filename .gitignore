@@ -12,6 +12,8 @@ build/
 dist/
 target/
 *.egg-info/
+*.o
+*.obj
 
 results/*
 !results/README.md
